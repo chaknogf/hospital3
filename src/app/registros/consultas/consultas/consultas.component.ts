@@ -63,6 +63,8 @@ export class ConsultasComponent implements OnInit, OnDestroy {
     especialidad: '',
     servicio: '',
     identificador: '',
+    expediente: '',
+    documento: '',
   };
 
   // iconos (ahora inyectados por servicio)
@@ -101,7 +103,6 @@ export class ConsultasComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.api.consultas$.pipe(takeUntil(this.destroy$)).subscribe(data => { this.consultas = data; this.cdr.markForCheck(); });
     this.cargarConsultas();
-    this.buscar();
   }
 
   ngOnDestroy(): void {
@@ -130,7 +131,7 @@ export class ConsultasComponent implements OnInit, OnDestroy {
         this.totalDeRegistros = 0;
         this.cdr.markForCheck();
       },
-      complete: () => { this.cargando = false; }
+      complete: () => { this.cargando = false; this.cdr.markForCheck(); }
     });
   }
 
@@ -166,24 +167,27 @@ export class ConsultasComponent implements OnInit, OnDestroy {
   }
 
   get paginas(): number[] {
-    const total = this.totalPaginas;
-    const actual = this.paginaActual;
+    const total = this.totalPaginas || 1;
+    const actual = this.paginaActual || 1;
     const delta = 2; // páginas a cada lado de la actual
 
     const rango: number[] = [];
     for (let i = Math.max(1, actual - delta); i <= Math.min(total, actual + delta); i++) {
       rango.push(i);
     }
-    return rango;
+    return rango.length ? rango : [1];
   }
 
   buscar() {
-    this.filtros
+    this.filtros.skip = 0;
+    this.paginaActual = 1;
     this.cargarConsultas();
+    this.cdr.markForCheck();
   }
 
   toggleFiltrar() {
     this.filtrar = !this.filtrar;
+    this.cdr.markForCheck();
   }
 
   limpiarFiltros() {
@@ -197,7 +201,11 @@ export class ConsultasComponent implements OnInit, OnDestroy {
       segundo_apellido: '',
       fecha: '',
       ciclo: '',
-      identificador: ''
+      especialidad: '',
+      servicio: '',
+      identificador: '',
+      expediente: '',
+      documento: ''
     };
     this.cargarConsultas();
   }

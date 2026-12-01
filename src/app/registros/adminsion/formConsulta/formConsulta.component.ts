@@ -19,6 +19,7 @@ import { DatosExtraPipe } from '../../../pipes/datos-extra.pipe';
 import { CuiPipe } from '../../../pipes/cui.pipe';
 import { addIcon, removeIcon, saveIcon, cancelIcon, findIcon, manIcon, womanIcon } from '../../../shared/icons/svg-icon';
 import { PacienteService } from '../../patient/paciente.service';
+import { PacienteUtilService } from '../../../service/paciente-util.service';
 
 /** Captura o modifica los datos base de una consulta durante la admisión. */
 @Component({
@@ -41,6 +42,10 @@ export class FormConsultaComponent implements OnInit, OnDestroy {
   esAdmin = false;
   guardando = false;
   mensaje = signal<{ texto: string; tipo: 'success' | 'info' | 'error' } | null>(null);
+
+  get pacienteMayorDe16(): boolean {
+    return this.pacienteUtil.esMayorDe16(this.paciente?.fecha_nacimiento);
+  }
   private destroy$ = new Subject<void>();
 
   tipoConsulta: Dict[] = tipoConsulta;
@@ -68,6 +73,7 @@ export class FormConsultaComponent implements OnInit, OnDestroy {
     private apis: ApiService,
     private apip: PacienteService,
     private consultaUtil: ConsultaUtilService,
+    private pacienteUtil: PacienteUtilService,
     private sanitizer: DomSanitizer
   ) {
     this.inicializarFormulario();
@@ -208,8 +214,17 @@ export class FormConsultaComponent implements OnInit, OnDestroy {
   // ══════════════════════════════════════════════════════════
   guardar(): void {
     if (this.guardando) return;
-    this.guardando = true;
     this.mensaje.set(null);
+
+    if (this.pacienteMayorDe16 && this.form.get('indicadores.estudiante_publico')?.value) {
+      this.mensaje.set({
+        texto: 'No se puede registrar como estudiante público a un paciente mayor de 16 años.',
+        tipo: 'error'
+      });
+      return;
+    }
+
+    this.guardando = true;
 
     const obs$ = this.enEdicion
       ? this.actualizarConsulta()
@@ -301,6 +316,13 @@ export class FormConsultaComponent implements OnInit, OnDestroy {
 
   actualizarIndicadores(): void {
     if (!this.consultaId) return;
+    if (this.pacienteMayorDe16 && this.form.get('indicadores.estudiante_publico')?.value) {
+      this.mensaje.set({
+        texto: 'No se puede registrar como estudiante público a un paciente mayor de 16 años.',
+        tipo: 'error'
+      });
+      return;
+    }
     this.api.updateConsulta(this.consultaId, {
       indicadores: this.form.get('indicadores')?.value as Indicador,
     }).pipe(

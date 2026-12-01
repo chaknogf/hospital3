@@ -21,6 +21,7 @@ import { DatosExtraPipe } from '../../../pipes/datos-extra.pipe';
 import { CuiPipe } from '../../../pipes/cui.pipe';
 import { addIcon, removeIcon, saveIcon, cancelIcon, findIcon, manIcon, womanIcon } from '../../../shared/icons/svg-icon';
 import { PacienteService } from '../../patient/paciente.service';
+import { PacienteUtilService } from '../../../service/paciente-util.service';
 
 /** Registra una admisión y mantiene el historial de estados de la consulta. */
 @Component({
@@ -35,6 +36,7 @@ export class AdmisionComponent implements OnInit, OnDestroy {
 
   form: FormGroup = new FormGroup({});
   esAdmin = false;
+  errorValidacion: string | null = null;
   paciente: Paciente | null = null;
   consultaActual?: ConsultaOut;
   private consultaId?: number;
@@ -52,6 +54,10 @@ export class AdmisionComponent implements OnInit, OnDestroy {
   esIngreso = false;
   esConsulta = false;
 
+  get pacienteMayorDe16(): boolean {
+    return this.pacienteUtil.esMayorDe16(this.paciente?.fecha_nacimiento);
+  }
+
   addIcon!: SafeHtml;
   removeIcon!: SafeHtml;
   saveIcon!: SafeHtml;
@@ -62,6 +68,7 @@ export class AdmisionComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
   private cdr = inject(ChangeDetectorRef);
+  private pacienteUtil = inject(PacienteUtilService);
 
   constructor(
     private fb: FormBuilder,
@@ -254,6 +261,13 @@ export class AdmisionComponent implements OnInit, OnDestroy {
     const v = this.form.getRawValue();
     const tipo = Number(v.tipo_consulta);
     const especialidad = v.especialidad;
+    this.errorValidacion = null;
+
+    if (this.pacienteMayorDe16 && v.indicadores?.estudiante_publico) {
+      this.errorValidacion = 'No se puede registrar como estudiante público a un paciente mayor de 16 años.';
+      this.cdr.markForCheck();
+      return;
+    }
 
     // Guardar partos si aplica (sexo F + GINE)
     this.guardarPartosPaciente();
@@ -341,6 +355,12 @@ export class AdmisionComponent implements OnInit, OnDestroy {
     if (!this.consultaId) return of(null);
 
     const v = this.form.getRawValue();
+    if (this.pacienteMayorDe16 && v.indicadores?.estudiante_publico) {
+      this.errorValidacion = 'No se puede registrar como estudiante público a un paciente mayor de 16 años.';
+      this.cdr.markForCheck();
+      return of(null);
+    }
+
     const payload: ConsultaUpdate = {
       especialidad: v.especialidad || undefined,
       servicio: v.servicio || undefined,
@@ -399,6 +419,12 @@ export class AdmisionComponent implements OnInit, OnDestroy {
   actualizarIndicadores(): void {
     if (!this.consultaId) return;
     const indicadores = this.form.get('indicadores')?.value as Indicador;
+    if (this.pacienteMayorDe16 && indicadores?.estudiante_publico) {
+      this.errorValidacion = 'No se puede registrar como estudiante público a un paciente mayor de 16 años.';
+      this.cdr.markForCheck();
+      return;
+    }
+    this.errorValidacion = null;
     this.api.updateConsulta(this.consultaId, { indicadores })
       .pipe(
         tap(),

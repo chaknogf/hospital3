@@ -418,6 +418,12 @@ select.field-input option { background: var(--theme-surface-raised); color: var(
 }
 .ind-chip.ind-chip-danger input:checked ~ .ind-label { color: var(--theme-danger-soft); }
 
+.ind-hint {
+  align-self: center;
+  color: var(--theme-danger-soft);
+  font-size: 11px;
+}
+
 .ind-chip.ind-chip-amber .ind-check { border-color: var(--theme-warning-dim); }
 .ind-chip.ind-chip-amber input:checked ~ .ind-check {
   background: var(--theme-warning-soft);

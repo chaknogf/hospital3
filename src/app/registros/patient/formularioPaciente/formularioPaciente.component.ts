@@ -96,6 +96,7 @@ export class FormularioPacienteComponent implements OnInit, OnDestroy {
 
   // ======= PROPIEDADES =======
   form: FormGroup;
+  readonly fechaMaxima = this.pacienteUtil.fechaHoyISO();
   private actualizandoFecha = false;
   private actualizandoEdad = false;
   private destroy$ = new Subject<void>();
@@ -176,7 +177,7 @@ export class FormularioPacienteComponent implements OnInit, OnDestroy {
       }),
 
       sexo: [''],
-      fecha_nacimiento: [''],
+      fecha_nacimiento: ['', this.fechaNacimientoNoFuturaValidator()],
 
       edad: this.fb.group({
         anios: [0],
@@ -593,7 +594,11 @@ export class FormularioPacienteComponent implements OnInit, OnDestroy {
   // ======= GUARDADO =======
   guardar(): void {
     if (!this.form.valid) {
-      this.error.set('Por favor complete los campos requeridos');
+      this.error.set(
+        this.form.get('fecha_nacimiento')?.hasError('fechaFutura')
+          ? 'La fecha de nacimiento no puede ser mayor a la actual'
+          : 'Por favor complete los campos requeridos'
+      );
       return;
     }
 
@@ -838,6 +843,11 @@ export class FormularioPacienteComponent implements OnInit, OnDestroy {
   }
 
   // ======= VALIDADORES =======
+  fechaNacimientoNoFuturaValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null =>
+      this.pacienteUtil.esFechaNacimientoFutura(control.value) ? { fechaFutura: true } : null;
+  }
+
   validarEdadYFecha(): ValidatorFn {
     return (group: AbstractControl): ValidationErrors | null => {
       const edad = group.get('edad')?.value;

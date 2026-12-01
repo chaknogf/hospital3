@@ -38,6 +38,10 @@
   </button>
 </div>
 
+@if (errorValidacion) {
+  <div class="validacion-error">{{ errorValidacion }}</div>
+}
+
 <!-- FORMULARIO -->
 <form [formGroup]="form" class="adm-body">
   <input type="text" name="fakeusernameremembered" style="display: none" />
@@ -306,7 +310,11 @@
         </div>
         <div class="sec-body single">
           <div class="indicadores-grid">
-            <label class="ind-chip">
+            <label
+              class="ind-chip"
+              [class.ind-chip-danger]="pacienteMayorDe16"
+              [title]="pacienteMayorDe16 ? 'Estudiante público solo se permite hasta 16 años' : ''"
+            >
               <input type="checkbox" formControlName="estudiante_publico" />
               <span class="ind-check">
                 <svg
@@ -320,6 +328,9 @@
               </span>
               <span class="ind-label">Estudiante público</span>
             </label>
+            @if (pacienteMayorDe16) {
+              <span class="ind-hint">Solo hasta 16 años cumplidos</span>
+            }
 
             <label class="ind-chip">
               <input type="checkbox" formControlName="personal_hospital" />

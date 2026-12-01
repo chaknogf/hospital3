@@ -9,6 +9,7 @@ import { takeUntil, catchError, finalize } from 'rxjs/operators';
 import { SoloNumeroDirective } from '../../../directives/soloNumero.directive';
 import { Hijode, HijodeItem, HijodeDatosExtra, MadreHijoResponse, Paciente } from '../../../interface/interfaces';
 import { PersonalAtencion } from '../../../interface/personal_atencion.interface';
+import { PacienteUtilService } from '../../../service/paciente-util.service';
 
 /** Gestiona la relación de hijos vinculados a un expediente materno. */
 @Component({
@@ -34,6 +35,9 @@ export class HijosComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
+  private pacienteUtil = inject(PacienteUtilService);
+
+  readonly fechaMaxima = this.pacienteUtil.fechaHoyISO();
 
   isLoading = signal(false);
   error = signal<string | null>(null);
@@ -97,6 +101,11 @@ export class HijosComponent implements OnInit, OnDestroy {
 
   get maxNacimientos(): number {
     return this.esDoble ? 2 : 10;
+  }
+
+  private fechaNacimientoNoFuturaValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null =>
+      this.pacienteUtil.esFechaNacimientoFutura(control.value) ? { fechaFutura: true } : null;
   }
 
   private pesoValidator(): ValidatorFn {
@@ -189,7 +198,7 @@ export class HijosComponent implements OnInit, OnDestroy {
   private crearFormulario(): FormGroup {
     return this.fb.group({
       sexo: ['', Validators.required],
-      fecha_nacimiento: ['', Validators.required],
+      fecha_nacimiento: ['', [Validators.required, this.fechaNacimientoNoFuturaValidator()]],
       estado: ['V'],
 
       datos_extra: this.fb.group({
@@ -322,6 +331,11 @@ export class HijosComponent implements OnInit, OnDestroy {
 
     if (!this.form.get('sexo')?.value || !this.form.get('fecha_nacimiento')?.value) {
       this.error.set('❌ Debes completar al menos el sexo y la fecha de nacimiento.');
+      return;
+    }
+
+    if (this.form.get('fecha_nacimiento')?.hasError('fechaFutura')) {
+      this.error.set('❌ La fecha de nacimiento no puede ser mayor a la actual.');
       return;
     }
 

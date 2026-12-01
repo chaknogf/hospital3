@@ -141,7 +141,10 @@
             <div class="field-row">
               <div class="field">
                 <span class="field-label">Fecha de nacimiento <span class="req">*</span></span>
-                <input class="field-input" type="date" formControlName="fecha_nacimiento" />
+                <input class="field-input" type="date" formControlName="fecha_nacimiento" [max]="fechaMaxima" />
+                @if (form.get('fecha_nacimiento')?.hasError('fechaFutura')) {
+                  <span class="text-error">La fecha de nacimiento no puede ser mayor a la actual.</span>
+                }
               </div>
             </div>
             <div class="field field-full">

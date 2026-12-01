@@ -291,6 +291,9 @@
               ></span>
               <span class="ind-label">Estudiante público</span>
             </label>
+            @if (pacienteMayorDe16) {
+              <span class="ind-hint">Solo hasta 16 años cumplidos</span>
+            }
             <label class="ind-chip">
               <input type="checkbox" formControlName="personal_hospital" />
               <span class="ind-check"

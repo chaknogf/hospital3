@@ -411,6 +411,22 @@ select.field-input option { background: var(--theme-surface-raised); color: var(
 }
 .ind-chip.ind-chip-danger input:checked ~ .ind-label { color: var(--theme-danger-soft); }
 
+.ind-hint {
+  align-self: center;
+  color: var(--theme-danger-soft);
+  font-size: 11px;
+}
+
+.validacion-error {
+  margin: 8px 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--theme-danger-dim);
+  border-radius: 6px;
+  background: rgba(248, 113, 113, 0.08);
+  color: var(--theme-danger-soft);
+  font-size: 13px;
+}
+
 .ind-chip.ind-chip-amber .ind-check { border-color: var(--theme-warning-dim); }
 .ind-chip.ind-chip-amber input:checked ~ .ind-check {
   background: var(--theme-warning-soft);

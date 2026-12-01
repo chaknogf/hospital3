@@ -402,6 +402,30 @@ export class PacienteUtilService {
     return partes.join(' ').trim();
   }
 
+  /** Fecha de hoy en zona local, en formato YYYY-MM-DD (evita el desplazamiento de toISOString). */
+  fechaHoyISO(): string {
+    const hoy = new Date();
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    return `${hoy.getFullYear()}-${mes}-${dia}`;
+  }
+
+  /** Una fecha de nacimiento no puede ser posterior al día actual. */
+  esFechaNacimientoFutura(fechaStr: string | null | undefined): boolean {
+    if (!fechaStr) return false;
+    const nacimiento = new Date(`${fechaStr}T00:00:00`);
+    if (Number.isNaN(nacimiento.getTime())) return false;
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    return nacimiento > hoy;
+  }
+
+  /** La bandera de estudiante público solo aplica hasta los 16 años cumplidos. */
+  esMayorDe16(fechaStr: string | null | undefined): boolean {
+    if (!fechaStr) return false;
+    return this.calcularEdad(fechaStr).anios > 16;
+  }
+
   /**
    * Calcula edad desde fecha de nacimiento
    */

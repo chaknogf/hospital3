@@ -16,83 +16,83 @@
 
       <div class="d-flex gap-1 flex-wrap">
         <fieldset class="fieldset-filtros">
-          <label class="label-filtros">Expediente</label>
+          <label class="label-filtros" for="expediente">Expediente</label>
           <input
             type="text"
             class="input-filtros"
             [ngModel]="filtros.expediente"
             (ngModelChange)="filtros.expediente = $event.toUpperCase()"
-            name="expediente"
+            id="expediente" name="expediente"
             placeholder="E26-003"
             style="text-transform: uppercase"
           />
         </fieldset>
 
         <fieldset class="fieldset-filtros">
-          <label class="label-filtros">Hoja de Emergencia</label>
+          <label class="label-filtros" for="documento">Hoja de Emergencia</label>
           <input
             type="text"
             class="input-filtros"
             [ngModel]="filtros.documento"
             (ngModelChange)="filtros.documento = $event.toUpperCase()"
-            name="documento"
+            id="documento" name="documento"
             placeholder="E26-003"
             style="text-transform: uppercase"
           />
         </fieldset>
 
         <fieldset class="fieldset-filtros">
-          <label class="label-filtros">Fecha</label>
+          <label class="label-filtros" for="fechaConsulta">Fecha</label>
           <input
             type="date"
             class="input-filtros"
             [(ngModel)]="filtros.fecha"
-            name="fechaConsulta"
+            id="fechaConsulta" name="fechaConsulta"
           />
         </fieldset>
       </div>
 
       <div class="d-flex gap-1 flex-wrap">
         <fieldset class="fieldset-filtros">
-          <label class="label-filtros">Primer nombre</label>
+          <label class="label-filtros" for="primerNombre">Primer nombre</label>
           <input
             type="text"
             class="input-filtros"
             [(ngModel)]="filtros.primer_nombre"
-            name="primerNombre"
+            id="primerNombre" name="primerNombre"
             placeholder="Ej: Juan"
           />
         </fieldset>
 
         <fieldset class="fieldset-filtros">
-          <label class="label-filtros">Segundo nombre</label>
+          <label class="label-filtros" for="segundoNombre">Segundo nombre</label>
           <input
             type="text"
             class="input-filtros"
             [(ngModel)]="filtros.segundo_nombre"
-            name="segundoNombre"
+            id="segundoNombre" name="segundoNombre"
             placeholder="Ej: María"
           />
         </fieldset>
 
         <fieldset class="fieldset-filtros">
-          <label class="label-filtros">Primer apellido</label>
+          <label class="label-filtros" for="primerApellido">Primer apellido</label>
           <input
             type="text"
             class="input-filtros"
             [(ngModel)]="filtros.primer_apellido"
-            name="primerApellido"
+            id="primerApellido" name="primerApellido"
             placeholder="Ej: García"
           />
         </fieldset>
 
         <fieldset class="fieldset-filtros">
-          <label class="label-filtros">Segundo apellido</label>
+          <label class="label-filtros" for="segundoApellido">Segundo apellido</label>
           <input
             type="text"
             class="input-filtros"
             [(ngModel)]="filtros.segundo_apellido"
-            name="segundoApellido"
+            id="segundoApellido" name="segundoApellido"
             placeholder="Ej: Pérez"
           />
         </fieldset>
