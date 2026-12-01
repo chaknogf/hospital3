@@ -4,6 +4,7 @@ import { LoginComponent } from '../login/login.component';
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { svgHome } from '../svg-home/svg';
 import { logoicon } from '../../shared/icons/svg-icon';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-home',
@@ -21,6 +22,8 @@ export class HomeComponent implements OnInit {
 
   svgHome: SafeHtml = svgHome
   logoicon: SafeHtml = logoicon
+  /** Acceso directo a CajaQR (qr_data) para escanear etiquetas de cajas. */
+  qrDataUrl = environment.qrDataUrl
   constructor(
     private sanitizer: DomSanitizer
   ) {

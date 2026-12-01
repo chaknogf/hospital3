@@ -23,6 +23,32 @@
         >Características</a
       >
       <a class="landing-header__link" href="#ayuda">Ayuda</a>
+      <a
+        class="landing-header__link landing-header__link--scanner"
+        [href]="qrDataUrl"
+        target="_blank"
+        rel="noopener"
+        title="Abrir CajaQR para escanear etiquetas de cajas"
+      >
+        <svg
+          class="landing-header__icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"
+          />
+          <path
+            d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM14 14h1v1h-1zM16 13h1v3h-1zM13 16h2v1h-2z"
+          />
+        </svg>
+        <span>Escáner</span>
+      </a>
     </nav>
   </header>
 
