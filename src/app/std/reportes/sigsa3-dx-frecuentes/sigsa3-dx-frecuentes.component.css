@@ -101,3 +101,18 @@
 .resto-row td { color: var(--theme-text-muted); font-style: italic; }
 .resto-row .rank { color: var(--theme-text-muted); }
 .resto-row .total-cell { color: var(--theme-text-muted); font-style: normal; }
+
+/* ── Atajos de período ── */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+/* Rango real devuelto por el backend, para verificar el período aplicado. */
+.rango-aplicado {
+  font-family: var(--theme-font-ui);
+  font-weight: var(--theme-font-weight-medium);
+  opacity: 0.75;
+}

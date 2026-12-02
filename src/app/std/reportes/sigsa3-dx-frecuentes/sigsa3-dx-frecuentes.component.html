@@ -7,10 +7,10 @@
   </div>
 
   <div class="filtros-bar">
-    <label>Desde: <input type="date" [(ngModel)]="desde" (change)="cargar()" /></label>
-    <label>Hasta: <input type="date" [(ngModel)]="hasta" (change)="cargar()" /></label>
+    <label>Desde: <input type="date" [ngModel]="desde" (ngModelChange)="cambiarDesde($event)" /></label>
+    <label>Hasta: <input type="date" [ngModel]="hasta" (ngModelChange)="cambiarHasta($event)" /></label>
     <label>Top N:
-      <select [(ngModel)]="top" (change)="cargar()">
+      <select [ngModel]="top" (ngModelChange)="cambiarTop($event)">
         <option [value]="5">5</option>
         <option [value]="10">10</option>
         <option [value]="15">15</option>
@@ -18,7 +18,7 @@
       </select>
     </label>
     <label>Tipo Consulta:
-      <select [(ngModel)]="tipoConsultaFilter" (change)="cargar()">
+      <select [ngModel]="tipoConsultaFilter" (ngModelChange)="cambiarTipo($event)">
         <option [value]="">Todas</option>
         <option [value]="1">1 - Primeras consultas</option>
         <option [value]="2">2 - Reconsultas</option>
@@ -27,14 +27,19 @@
       </select>
     </label>
     <label>Especialidad:
-      <select [(ngModel)]="especialidadFilter" (change)="cargar()">
+      <select [ngModel]="especialidadFilter" (ngModelChange)="cambiarEspecialidad($event)">
         <option value="">Todas</option>
         @for (esp of especialidades; track esp) {
           <option [value]="esp">{{ esp }}</option>
         }
       </select>
     </label>
-    <button class="btn-primary" (click)="cargar()">Actualizar</button>
+    <button class="btn-primary" type="button" (click)="cargar()">Actualizar</button>
+    <div class="presets">
+      <button class="btn-back" type="button" (click)="mesAnterior()">Mes anterior</button>
+      <button class="btn-back" type="button" (click)="mesActual()">Mes actual</button>
+      <button class="btn-back" type="button" (click)="esteAnio()">Este año</button>
+    </div>
   </div>
 
   @if (cargando) {
@@ -52,7 +57,12 @@
 
   @if (!cargando && grupos.length > 0) {
     <div>
-      <div class="total-badge">Total general: {{ totalGeneral }} diagnósticos</div>
+      <div class="total-badge">
+        Total general: {{ totalGeneral }} diagnósticos
+        @if (data?.desde && data?.hasta) {
+          <span class="rango-aplicado"> · {{ data.desde }} a {{ data.hasta }}</span>
+        }
+      </div>
       <!-- Por cada especialidad -->
       @for (grupo of grupos; track grupo) {
         <div class="esp-card">

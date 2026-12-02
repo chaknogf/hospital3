@@ -1,0 +1,249 @@
+<div class="page-container">
+  @if (error && !meta) {
+    <div class="state-box error">{{ error }}</div>
+  }
+
+  @if (meta; as m) {
+    <div class="page-header">
+      <a class="btn-back" routerLink="/reportes/std">← Reportes STD</a>
+      <div class="title-block">
+        <h1>{{ m.nombre }}</h1>
+        <p class="page-subtitle">{{ m.descripcion }}</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn-outline" [routerLink]="['/reportes/std', m.recurso, 'estadisticas']">
+          📊 Estadísticas
+        </a>
+        <a class="btn-new" [routerLink]="['/reportes/std', m.recurso, 'nuevo']">
+          + Nuevo registro
+        </a>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-grid">
+        @if (m.tienePeriodo) {
+          <div class="field">
+            <label class="field-label" for="std-anio">Año</label>
+            <input
+              id="std-anio"
+              class="field-input"
+              type="number"
+              min="1900"
+              max="2100"
+              placeholder="Todos"
+              [(ngModel)]="filtros.anio"
+              (keyup.enter)="aplicarFiltros()"
+            />
+          </div>
+          <div class="field">
+            <label class="field-label" for="std-mes">Mes</label>
+            <select
+              id="std-mes"
+              class="field-input"
+              [(ngModel)]="filtros.mes"
+            >
+              <option [ngValue]="null">Todos</option>
+              @for (mes of meses; track mes; let i = $index) {
+                <option [ngValue]="i + 1">{{ i + 1 }} - {{ mes }}</option>
+              }
+            </select>
+          </div>
+        }
+        @if (m.tipoCampo) {
+          <div class="field">
+            <label class="field-label" for="std-tipo">{{ m.tipoEtiqueta }}</label>
+            <input
+              id="std-tipo"
+              class="field-input"
+              type="text"
+              placeholder="Todos"
+              [(ngModel)]="filtros.tipo"
+              (keyup.enter)="aplicarFiltros()"
+            />
+          </div>
+        }
+        <div class="field">
+          <label class="field-label" for="std-q">Buscar</label>
+          <input
+            id="std-q"
+            class="field-input"
+            type="search"
+            placeholder="Texto o datos del reporte"
+            [(ngModel)]="filtros.q"
+            (keyup.enter)="aplicarFiltros()"
+          />
+        </div>
+        <div class="field-actions">
+          <button class="btn-search" type="button" (click)="aplicarFiltros()">Buscar</button>
+          <button class="btn-clear" type="button" (click)="limpiarFiltros()">Limpiar</button>
+        </div>
+      </div>
+    </div>
+
+    @if (cargando) {
+      <div class="state-box spinner" aria-live="polite"></div>
+    }
+
+    @if (error) {
+      <div class="state-box error">{{ error }}</div>
+    }
+
+    @if (!cargando && !error) {
+      <div class="total-badge">
+        {{ total }} registro(s) · Página {{ pagina + 1 }} de {{ totalPaginas }}
+      </div>
+
+      @if (registros.length === 0) {
+        <div class="state-box">
+          No hay registros con esos filtros.
+          <div class="vacio-acciones">
+            <a class="btn-new" [routerLink]="['/reportes/std', m.recurso, 'nuevo']">
+              Registrar el primero
+            </a>
+          </div>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="reporte-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                @if (m.tienePeriodo) {
+                  <th>Período</th>
+                }
+                @for (campo of m.camposTexto; track campo.campo) {
+                  <th>{{ campo.etiqueta }}</th>
+                }
+                <th class="text-left">Conceptos</th>
+                <th class="actions-heading">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (registro of registros; track registro.id) {
+                <tr>
+                  <td class="number-cell">{{ registro.id }}</td>
+                  @if (m.tienePeriodo) {
+                    <td>{{ periodo(registro) }}</td>
+                  }
+                  @for (campo of m.camposTexto; track campo.campo) {
+                    <td class="number-cell">{{ valor(registro, campo.campo) }}</td>
+                  }
+                  <td class="text-left">
+                    <span class="json-summary" [title]="resumenJson(registro)">
+                      {{ resumenJson(registro) }}
+                    </span>
+                  </td>
+                  <td class="actions-cell">
+                    <div class="table-actions">
+                      <button
+                        class="btn-icon"
+                        type="button"
+                        [attr.aria-expanded]="expandido === registro.id"
+                        [attr.aria-label]="'Ver detalle del registro ' + registro.id"
+                        title="Ver detalle"
+                        (click)="alternarDetalle(registro.id)"
+                      >
+                        {{ expandido === registro.id ? '▴' : '▾' }}
+                      </button>
+                      <a
+                        class="btn-icon"
+                        [routerLink]="['/reportes/std', m.recurso, 'editar', registro.id]"
+                        title="Editar registro"
+                        aria-label="Editar registro"
+                      >
+                        ✎
+                      </a>
+                      @if (esAdmin) {
+                        @if (confirmando === registro.id) {
+                          <span class="confirm-inline">
+                            <button
+                              class="btn-mini danger"
+                              type="button"
+                              [disabled]="borrando === registro.id"
+                              (click)="eliminar(registro.id)"
+                            >
+                              {{ borrando === registro.id ? 'Eliminando…' : 'Eliminar' }}
+                            </button>
+                            <button class="btn-mini" type="button" (click)="cancelarEliminar()">
+                              Cancelar
+                            </button>
+                          </span>
+                        } @else {
+                          <button
+                            class="btn-icon danger"
+                            type="button"
+                            title="Eliminar (solo admin)"
+                            aria-label="Eliminar registro"
+                            (click)="confirmarEliminar(registro.id)"
+                          >
+                            🗑
+                          </button>
+                        }
+                      }
+                    </div>
+                  </td>
+                </tr>
+                @if (expandido === registro.id) {
+                  <tr class="detalle-row">
+                    <td [attr.colspan]="colspan">
+                      <div class="detalle-grid">
+                        @for (campo of m.camposJson; track campo.campo) {
+                          <div class="detalle-bloque">
+                            <span class="detalle-titulo">{{ campo.etiqueta }}</span>
+                            @if (tieneDatos(registro, campo.campo)) {
+                              <pre>{{ registro[campo.campo] | json }}</pre>
+                            } @else {
+                              <span class="form-hint">Sin datos</span>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <nav class="paginador" aria-label="Paginación de registros">
+          <button
+            class="pag-btn"
+            type="button"
+            [disabled]="pagina === 0"
+            aria-label="Página anterior"
+            (click)="irPagina(pagina - 1)"
+          >
+            ‹
+          </button>
+          @for (p of paginas(); track p) {
+            @if (p === '...') {
+              <span class="pag-ellipsis">…</span>
+            } @else {
+              <button
+                class="pag-num"
+                type="button"
+                [class.pag-num-active]="p === pagina"
+                [attr.aria-current]="p === pagina ? 'page' : null"
+                (click)="irPagina(p)"
+              >
+                {{ p + 1 }}
+              </button>
+            }
+          }
+          <button
+            class="pag-btn"
+            type="button"
+            [disabled]="pagina >= totalPaginas - 1"
+            aria-label="Página siguiente"
+            (click)="irPagina(pagina + 1)"
+          >
+            ›
+          </button>
+          <span class="pag-info">{{ total }} registros · {{ limite }} por página</span>
+        </nav>
+      }
+    }
+  }
+</div>

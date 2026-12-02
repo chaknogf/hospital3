@@ -55,21 +55,84 @@ export class Sigsa3DxFrecuentesComponent implements OnInit {
   grupos: EspecialidadGrupo[] = [];
   totalGeneral = 0;
 
+  /** Solo la última petición puede actualizar la vista. */
+  private peticionActual = 0;
+
   ngOnInit(): void {
+    this.mesActual();
+  }
+
+  /** Rango del mes en curso: del día 1 a hoy. */
+  mesActual(): void {
     const hoy = new Date();
-    const inicio = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
-    this.desde = inicio.toISOString().split('T')[0];
-    this.hasta = hoy.toISOString().split('T')[0];
+    this.aplicarRango(
+      this.fechaLocal(new Date(hoy.getFullYear(), hoy.getMonth(), 1)),
+      this.fechaLocal(hoy)
+    );
+  }
+
+  /** Mes calendario completo anterior (útil para cerrar el reporte mensual). */
+  mesAnterior(): void {
+    const hoy = new Date();
+    this.aplicarRango(
+      this.fechaLocal(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1)),
+      this.fechaLocal(new Date(hoy.getFullYear(), hoy.getMonth(), 0))
+    );
+  }
+
+  /** Del 1 de enero del año en curso a hoy. */
+  esteAnio(): void {
+    const hoy = new Date();
+    this.aplicarRango(this.fechaLocal(new Date(hoy.getFullYear(), 0, 1)), this.fechaLocal(hoy));
+  }
+
+  cambiarDesde(valor: string): void {
+    this.desde = valor;
+    this.cargar();
+  }
+
+  cambiarHasta(valor: string): void {
+    this.hasta = valor;
+    this.cargar();
+  }
+
+  cambiarTop(valor: number): void {
+    this.top = valor;
+    this.cargar();
+  }
+
+  cambiarTipo(valor: number | ''): void {
+    this.tipoConsultaFilter = valor;
+    this.cargar();
+  }
+
+  cambiarEspecialidad(valor: string): void {
+    this.especialidadFilter = valor;
     this.cargar();
   }
 
   cargar(): void {
+    if (!this.desde || !this.hasta) {
+      this.cargando = false;
+      this.error = 'Selecciona las fechas "Desde" y "Hasta".';
+      return;
+    }
+    // Las fechas están en ISO (YYYY-MM-DD): el orden lexicográfico equivale al cronológico.
+    if (this.desde > this.hasta) {
+      this.cargando = false;
+      this.error = 'La fecha "Desde" no puede ser posterior a "Hasta".';
+      return;
+    }
+
     this.cargando = true;
     this.error = null;
+    const peticion = ++this.peticionActual;
     const tc = this.tipoConsultaFilter !== '' ? Number(this.tipoConsultaFilter) : undefined;
     const esp = this.especialidadFilter || undefined;
+
     this.api.sigsa3DxFrecuentes(this.desde, this.hasta, this.top, tc, esp).subscribe({
       next: (res) => {
+        if (peticion !== this.peticionActual) return; // respuesta antigua: descartar
         this.data = res;
         this.datos = res.datos || [];
         this.totalGeneral = res.total_general || 0;
@@ -77,8 +140,26 @@ export class Sigsa3DxFrecuentesComponent implements OnInit {
         this.construirGrupos();
         this.cargando = false;
       },
-      error: () => { this.error = 'Error al cargar datos'; this.cargando = false; }
+      error: () => {
+        if (peticion !== this.peticionActual) return;
+        this.error = 'Error al cargar datos';
+        this.cargando = false;
+      }
     });
+  }
+
+  private aplicarRango(desde: string, hasta: string): void {
+    this.desde = desde;
+    this.hasta = hasta;
+    this.cargar();
+  }
+
+  /** Fecha local en YYYY-MM-DD (evita el corrimiento de `toISOString`, que usa UTC). */
+  private fechaLocal(fecha: Date): string {
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    return `${anio}-${mes}-${dia}`;
   }
 
   private extraerEspecialidades(): void {
@@ -125,7 +206,11 @@ export class Sigsa3DxFrecuentesComponent implements OnInit {
           const totalTabla = totalM + totalF;
           totalEsp += totalTabla;
 
-          tablas.push({ tipoConsulta: tc, rows, totalM, totalF, totalTabla });
+          // Sin filtro de tipo el backend agrupa el total de la especialidad.
+          const etiqueta =
+            tc === 'Todos los tipos' ? 'Total de la especialidad (todos los tipos)' : tc;
+
+          tablas.push({ tipoConsulta: etiqueta, rows, totalM, totalF, totalTabla });
         }
 
         tablas.sort((a, b) => b.totalTabla - a.totalTabla);
