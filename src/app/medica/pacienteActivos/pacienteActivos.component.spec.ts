@@ -65,8 +65,8 @@ describe('PacienteActivosComponent', () => {
     component.nota(c);
     component.historia(c);
 
-    expect(router.navigate).toHaveBeenCalledWith(['/notaMedica', c.id]);
-    expect(router.navigate).toHaveBeenCalledWith(['/historiaClinica', c.paciente_id], { queryParams: { by: 'paciente' } });
+    expect(router.navigate).toHaveBeenCalledWith(['/enfermeria/notas-medicas', c.id]);
+    expect(router.navigate).toHaveBeenCalledWith(['/enfermeria/historia-clinica', c.paciente_id], { queryParams: { by: 'paciente' } });
   });
 
   it('pagina la lista: muestra pageSize y avanza con siguiente()', () => {

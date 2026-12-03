@@ -101,7 +101,11 @@ describe('Service: PacienteService (offline: ediciones y admisiones)', () => {
     await promesa;
     await flush();
 
-    const get = httpMock.expectOne(r => r.url.endsWith('/pacientes/') && r.method === 'GET');
+    const get = httpMock.expectOne(
+      r => r.url.endsWith('/pacientes/buscar') && r.method === 'GET'
+    );
+    expect(get.request.params.get('skip')).toBe('0');
+    expect(get.request.params.get('limit')).toBe('14');
     get.flush({ total: 0, pacientes: [] });
 
     expect(syncMock.enqueueMutation).not.toHaveBeenCalled();

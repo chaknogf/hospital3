@@ -24,9 +24,10 @@ describe('NotaMedicaComponent', () => {
   beforeEach(async () => {
     paramValue = '12';
 
-    cicloService = jasmine.createSpyObj<CicloService>('CicloService', ['getCiclosDeConsulta', 'iniciarClico', 'getUltimoOdontograma']);
+    cicloService = jasmine.createSpyObj<CicloService>('CicloService', ['getCiclosDeConsulta', 'iniciarClico', 'getUltimoOdontograma', 'getHistoriaClinica']);
     cicloService.getCiclosDeConsulta.and.returnValue(of([]));
     cicloService.getUltimoOdontograma.and.returnValue(of(null));
+    cicloService.getHistoriaClinica.and.returnValue(of({ consultas: [] } as any));
     cicloService.iniciarClico.and.callFake((payload: any) => of({ ...payload, id: 9, numero: 1, usuario: 'test' }));
 
     consultasService = jasmine.createSpyObj<ConsultaService>('ConsultaService', ['getConsultasPorPaciente', 'getConsultaId']);
@@ -49,7 +50,15 @@ describe('NotaMedicaComponent', () => {
         { provide: ConsultaService, useValue: consultasService },
         { provide: PacienteService, useValue: pacientesService },
         { provide: IconService, useValue: { getIcon: () => '' } },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => paramValue } } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              paramMap: { get: () => paramValue },
+              queryParamMap: { get: () => null },
+            },
+          },
+        },
         { provide: Router, useValue: routerSpy },
       ],
     }).compileComponents();

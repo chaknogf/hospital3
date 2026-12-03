@@ -52,6 +52,6 @@ describe('ConsultorComponent', () => {
 
     component.verNotaMedica({ id: 7 } as any);
 
-    expect(navigate).toHaveBeenCalledWith(['/historiaClinica', 99], { queryParams: { by: 'paciente' } });
+    expect(navigate).toHaveBeenCalledWith(['/enfermeria/historia-clinica', 99], { queryParams: { by: 'paciente' } });
   });
 });

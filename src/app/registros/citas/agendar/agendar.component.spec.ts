@@ -51,7 +51,15 @@ describe('AgendarComponent', () => {
         { provide: CitaService, useValue: citaService },
         { provide: PersonalAtencionService, useValue: medicosService },
         { provide: PacienteService, useValue: jasmine.createSpyObj('PacienteService', ['getPaciente']) },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              paramMap: { get: () => null },
+              queryParamMap: { get: () => null },
+            },
+          },
+        },
         { provide: Router, useValue: { navigate: jasmine.createSpy('navigate') } },
         { provide: Location, useValue: { back: jasmine.createSpy('back') } },
         { provide: DomSanitizer, useValue: { bypassSecurityTrustHtml: (value: string) => value } },
