@@ -1,9 +1,9 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { StdReportesService } from './std-reportes.service';
-import { buscarRecurso, MESES, StdRecursoMeta, StdEstadisticas } from './std-reportes.interface';
+import { buscarRecurso, MESES, StdRecursoMeta, StdEstadisticas, stdBasePath } from './std-reportes.interface';
 
 @Component({
   selector: 'app-std-reportes-stats',
@@ -13,7 +13,7 @@ import { buscarRecurso, MESES, StdRecursoMeta, StdEstadisticas } from './std-rep
     <div class="page-container">
       @if (meta; as m) {
         <div class="page-header">
-          <a class="btn-back" [routerLink]="['/reportes/std', m.recurso]">← Volver</a>
+          <a class="btn-back" [routerLink]="[base, m.recurso]">← Volver</a>
           <div class="title-block">
             <h1>Estadísticas de {{ m.nombre }}</h1>
             <p class="page-subtitle">{{ m.descripcion }}</p>
@@ -151,8 +151,10 @@ import { buscarRecurso, MESES, StdRecursoMeta, StdEstadisticas } from './std-rep
 })
 export class StdReportesStatsComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private api = inject(StdReportesService);
 
+  readonly base = stdBasePath(this.router.url);
   readonly MESES = MESES;
 
   meta: StdRecursoMeta | null = null;

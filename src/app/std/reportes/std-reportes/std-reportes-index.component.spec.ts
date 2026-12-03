@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { StdReportesIndexComponent } from './std-reportes-index.component';
 import {
   STD_RECURSOS,
   buscarRecurso,
   etiquetaConcepto,
+  stdBasePath,
 } from './std-reportes.interface';
 
 describe('StdReportesIndexComponent', () => {
@@ -39,6 +40,34 @@ describe('StdReportesIndexComponent', () => {
     );
     expect(etiquetaConcepto('variables[0].total', meta)).toBe(
       'Variables 0 · Total'
+    );
+  });
+
+  it('calcula la base del módulo según la URL actual', () => {
+    expect(stdBasePath('/reportes/std/anestesias')).toBe('/reportes/std');
+    expect(stdBasePath('/estadistica/std')).toBe('/estadistica/std');
+    expect(stdBasePath('/estadistica/std/rayosx/editar/7')).toBe(
+      '/estadistica/std'
+    );
+    expect(stdBasePath('/otra/ruta')).toBe('/reportes/std');
+  });
+
+  it('enlaza los recursos dentro del módulo de estadística cuando corresponde', () => {
+    const router = TestBed.inject(Router);
+    Object.defineProperty(router, 'url', {
+      configurable: true,
+      value: '/estadistica/std',
+    });
+
+    const fixture = TestBed.createComponent(StdReportesIndexComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.base).toBe('/estadistica/std');
+    const primerEnlace = fixture.nativeElement.querySelector(
+      'a.recurso-card'
+    ) as HTMLAnchorElement;
+    expect(primerEnlace.getAttribute('href')).toBe(
+      '/estadistica/std/aliemntacion'
     );
   });
 });

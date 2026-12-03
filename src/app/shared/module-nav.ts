@@ -113,6 +113,7 @@ export const ESTADISTICA_NAV: ModuleNavConfig = {
     { nombre: 'Procedimientos', descripcion: 'Procedimientos menores y mayores', ruta: 'procedimientos', icon: 'datosIcon' },
     { nombre: 'Censo de Camas', descripcion: 'Censo diario de camas', ruta: 'censo-camas', icon: 'censoCamasIcon' },
     { nombre: 'Reportes', descripcion: 'Reportes y estadísticas detalladas', ruta: 'reportes', icon: 'archivoIcon' },
+    { nombre: 'Reportes STD', descripcion: 'Tablas estadísticas mensuales STD', ruta: 'std', icon: 'datosIcon' },
     { nombre: 'Resumen Quirófano', descripcion: 'Estadísticas del área quirúrgica', ruta: 'quirofano-resumen', icon: 'ciruIcon' },
     { nombre: 'Personal Hospital', descripcion: 'Personal del hospital registrado', ruta: 'personal-hospital', icon: 'doctorIcon' },
     { nombre: 'Nacimientos', descripcion: 'Registro de nacimientos', ruta: 'nacimientos', icon: 'babyIcon' },

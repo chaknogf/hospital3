@@ -8,7 +8,8 @@ import { StdReportesService } from './std-reportes.service';
 describe('StdReportesFormComponent', () => {
   async function crear(
     recurso = 'anestesias',
-    id: string | null = null
+    id: string | null = null,
+    url: string | null = null
   ): Promise<{
     fixture: ComponentFixture<StdReportesFormComponent>;
     component: StdReportesFormComponent;
@@ -52,10 +53,14 @@ describe('StdReportesFormComponent', () => {
       ],
     }).compileComponents();
 
+    const router = TestBed.inject(Router);
+    if (url) {
+      Object.defineProperty(router, 'url', { configurable: true, value: url });
+    }
+    spyOn(router, 'navigate');
+
     const fixture = TestBed.createComponent(StdReportesFormComponent);
     const component = fixture.componentInstance;
-    const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
     fixture.detectChanges();
 
     return { fixture, component, api, router };
@@ -179,6 +184,26 @@ describe('StdReportesFormComponent', () => {
     expect(component.pares['otros_datos']).toEqual([
       { clave: 'sala', valor: 'B' },
       { clave: 'edad', valor: '31' },
+    ]);
+  });
+
+  it('vuelve al listado dentro del módulo de estadística', async () => {
+    const { component, api, router } = await crear(
+      'anestesias',
+      null,
+      '/estadistica/std/anestesias/nuevo'
+    );
+
+    component.anio = 2025;
+    component.mes = 1;
+    component.textos['masculino'] = '2';
+    component.guardar();
+
+    expect(component.base).toBe('/estadistica/std');
+    expect(api.crear).toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith([
+      '/estadistica/std',
+      'anestesias',
     ]);
   });
 });

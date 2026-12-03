@@ -5,16 +5,16 @@
 
   @if (meta; as m) {
     <div class="page-header">
-      <a class="btn-back" routerLink="/reportes/std">← Reportes STD</a>
+      <a class="btn-back" [routerLink]="base">← Reportes STD</a>
       <div class="title-block">
         <h1>{{ m.nombre }}</h1>
         <p class="page-subtitle">{{ m.descripcion }}</p>
       </div>
       <div class="header-actions">
-        <a class="btn-outline" [routerLink]="['/reportes/std', m.recurso, 'estadisticas']">
+        <a class="btn-outline" [routerLink]="[base, m.recurso, 'estadisticas']">
           📊 Estadísticas
         </a>
-        <a class="btn-new" [routerLink]="['/reportes/std', m.recurso, 'nuevo']">
+        <a class="btn-new" [routerLink]="[base, m.recurso, 'nuevo']">
           + Nuevo registro
         </a>
       </div>
@@ -98,7 +98,7 @@
         <div class="state-box">
           No hay registros con esos filtros.
           <div class="vacio-acciones">
-            <a class="btn-new" [routerLink]="['/reportes/std', m.recurso, 'nuevo']">
+            <a class="btn-new" [routerLink]="[base, m.recurso, 'nuevo']">
               Registrar el primero
             </a>
           </div>
@@ -148,7 +148,7 @@
                       </button>
                       <a
                         class="btn-icon"
-                        [routerLink]="['/reportes/std', m.recurso, 'editar', registro.id]"
+                        [routerLink]="[base, m.recurso, 'editar', registro.id]"
                         title="Editar registro"
                         aria-label="Editar registro"
                       >

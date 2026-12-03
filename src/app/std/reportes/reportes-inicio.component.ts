@@ -42,8 +42,11 @@ export class ReportesInicioComponent implements OnInit {
   }
 
   ngOnInit() {
+    const stdBase = this.router.url.startsWith('/estadistica')
+      ? '/estadistica/std'
+      : '/reportes/std';
     this.options = [
-      { nombre: 'Reportes STD', descripcion: 'Tablas estadísticas mensuales del hospital', ruta: '/reportes/std', icon: 'datos' },
+      { nombre: 'Reportes STD', descripcion: 'Tablas estadísticas mensuales del hospital', ruta: stdBase, icon: 'datos' },
       { nombre: 'Pacientes Atendidos', descripcion: 'Por tipo consulta, especialidad y sexo', ruta: '/reportes/pacientes-atendidos', icon: 'consultas' },
       { nombre: 'Hospitalización Infantil', descripcion: '>28 días y <5 años por especialidad', ruta: '/reportes/hospitalizacion-infantil', icon: 'baby' },
       { nombre: 'Promedio Diario', descripcion: 'Promedio de consultas por especialidad', ruta: '/reportes/promedio-diario', icon: 'calendar' },

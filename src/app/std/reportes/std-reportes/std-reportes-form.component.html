@@ -6,7 +6,7 @@
   @if (meta; as m) {
     <form class="form-body" [class.form-loading]="cargando" (submit)="guardar()">
       <div class="page-header">
-        <a class="btn-back" [routerLink]="['/reportes/std', m.recurso]">← Volver</a>
+        <a class="btn-back" [routerLink]="[base, m.recurso]">← Volver</a>
         <div class="title-block">
           <h1>{{ titulo }}</h1>
         </div>
@@ -129,7 +129,7 @@
       </div>
 
       <div class="form-actions">
-        <button type="button" class="btn-secondary" [routerLink]="['/reportes/std', m.recurso]">
+        <button type="button" class="btn-secondary" [routerLink]="[base, m.recurso]">
           Cancelar
         </button>
         <button type="submit" class="btn-primary" [disabled]="guardando">

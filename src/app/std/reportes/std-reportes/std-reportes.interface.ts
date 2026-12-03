@@ -263,6 +263,15 @@ export function buscarRecurso(recurso: string): StdRecursoMeta | null {
   return STD_RECURSOS.find((r) => r.recurso === recurso) ?? null;
 }
 
+/**
+ * Ruta base del módulo STD según la URL actual, para que los mismos
+ * componentes sirvan bajo `/reportes/std` y `/estadistica/std`.
+ */
+export function stdBasePath(url: string): string {
+  const coincidencia = /^(.*?\/std)(?:\/|$)/.exec(url);
+  return coincidencia ? coincidencia[1] : '/reportes/std';
+}
+
 /** Etiqueta legible para una ruta de concepto (`raciones.racion_normal`). */
 export function etiquetaConcepto(ruta: string, meta?: StdRecursoMeta | null): string {
   const [raiz, ...resto] = ruta.split('.');

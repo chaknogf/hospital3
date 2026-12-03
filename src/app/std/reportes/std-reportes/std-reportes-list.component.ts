@@ -1,9 +1,9 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { JsonPipe } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../service/auth.service';
-import { MESES, StdRecursoMeta, StdRegistro, buscarRecurso } from './std-reportes.interface';
+import { MESES, StdRecursoMeta, StdRegistro, buscarRecurso, stdBasePath } from './std-reportes.interface';
 import { StdReportesService } from './std-reportes.service';
 
 @Component({
@@ -17,9 +17,11 @@ import { StdReportesService } from './std-reportes.service';
 /** Lista paginada y filtrable de una tabla STD; solo admin puede eliminar. */
 export class StdReportesListComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private api = inject(StdReportesService);
   private auth = inject(AuthService);
 
+  readonly base = stdBasePath(this.router.url);
   meta: StdRecursoMeta | null = null;
   registros: StdRegistro[] = [];
   total = 0;

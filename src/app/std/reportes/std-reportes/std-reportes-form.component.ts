@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MESES, StdRecursoMeta, buscarRecurso } from './std-reportes.interface';
+import { MESES, StdRecursoMeta, buscarRecurso, stdBasePath } from './std-reportes.interface';
 import { StdReportesService } from './std-reportes.service';
 
 interface ParConcepto {
@@ -24,6 +24,7 @@ export class StdReportesFormComponent implements OnInit {
   private api = inject(StdReportesService);
 
   readonly meses = MESES;
+  readonly base = stdBasePath(this.router.url);
 
   meta: StdRecursoMeta | null = null;
   registroId: number | null = null;
@@ -190,7 +191,7 @@ export class StdReportesFormComponent implements OnInit {
     peticion.subscribe({
       next: () => {
         this.guardando = false;
-        this.router.navigate(['/reportes/std', meta.recurso]);
+        this.router.navigate([this.base, meta.recurso]);
       },
       error: (err) => {
         this.guardando = false;

@@ -593,6 +593,27 @@ export const routes: Routes = [
             path: 'consultar',
             loadComponent: () => import('./std/consultor/consultor.component').then(c => c.ConsultorComponent)
           },
+          // Reportes STD (mismos componentes que /reportes/std)
+          {
+            path: 'std',
+            loadComponent: () => import('./std/reportes/std-reportes/std-reportes-index.component').then(c => c.StdReportesIndexComponent)
+          },
+          {
+            path: 'std/:recurso',
+            loadComponent: () => import('./std/reportes/std-reportes/std-reportes-list.component').then(c => c.StdReportesListComponent)
+          },
+          {
+            path: 'std/:recurso/nuevo',
+            loadComponent: () => import('./std/reportes/std-reportes/std-reportes-form.component').then(c => c.StdReportesFormComponent)
+          },
+          {
+            path: 'std/:recurso/editar/:id',
+            loadComponent: () => import('./std/reportes/std-reportes/std-reportes-form.component').then(c => c.StdReportesFormComponent)
+          },
+          {
+            path: 'std/:recurso/estadisticas',
+            loadComponent: () => import('./std/reportes/std-reportes/std-reportes-stats.component').then(c => c.StdReportesStatsComponent)
+          },
           {
             path: 'prestamos',
             loadComponent: () => import('./registros/prestamos/listarPrestamos/listarPrestamos.component').then(c => c.ListarPrestamosComponent)

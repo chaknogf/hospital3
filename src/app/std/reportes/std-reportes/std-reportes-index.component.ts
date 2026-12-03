@@ -1,6 +1,6 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { STD_RECURSOS, StdRecursoMeta } from './std-reportes.interface';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { STD_RECURSOS, StdRecursoMeta, stdBasePath } from './std-reportes.interface';
 
 @Component({
   selector: 'app-std-reportes-index',
@@ -17,7 +17,7 @@ import { STD_RECURSOS, StdRecursoMeta } from './std-reportes.interface';
         @for (recurso of recursos; track recurso.recurso) {
           <a
             class="recurso-card"
-            [routerLink]="['/reportes/std', recurso.recurso]"
+            [routerLink]="[base, recurso.recurso]"
           >
             <div class="recurso-head">
               <span class="recurso-icon">📊</span>
@@ -33,5 +33,8 @@ import { STD_RECURSOS, StdRecursoMeta } from './std-reportes.interface';
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class StdReportesIndexComponent {
+  private router = inject(Router);
+
   recursos: StdRecursoMeta[] = STD_RECURSOS;
+  readonly base = stdBasePath(this.router.url);
 }
