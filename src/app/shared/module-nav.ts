@@ -35,6 +35,7 @@ export const REPORTES_NAV: ModuleNavConfig = {
   accent: '#22d3ee',
   items: [
     { nombre: 'Índice', descripcion: 'Todos los reportes disponibles', ruta: '/reportes', icon: 'datosIcon' },
+    { nombre: 'Reportes STD', descripcion: 'Tablas estadísticas mensuales del hospital', ruta: 'std', icon: 'tablaShanonIcon' },
     { nombre: 'Pacientes atendidos', descripcion: 'Por tipo consulta, especialidad y sexo', ruta: 'pacientes-atendidos', icon: 'consultasIcon' },
     { nombre: 'Hospitalización infantil', descripcion: '>28 días y <5 años por especialidad', ruta: 'hospitalizacion-infantil', icon: 'babyIcon' },
     { nombre: 'Promedio diario', descripcion: 'Promedio de consultas por especialidad', ruta: 'promedio-diario', icon: 'calendarIcon' },

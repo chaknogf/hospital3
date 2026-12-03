@@ -43,6 +43,7 @@ export class ReportesInicioComponent implements OnInit {
 
   ngOnInit() {
     this.options = [
+      { nombre: 'Reportes STD', descripcion: 'Tablas estadísticas mensuales del hospital', ruta: '/reportes/std', icon: 'datos' },
       { nombre: 'Pacientes Atendidos', descripcion: 'Por tipo consulta, especialidad y sexo', ruta: '/reportes/pacientes-atendidos', icon: 'consultas' },
       { nombre: 'Hospitalización Infantil', descripcion: '>28 días y <5 años por especialidad', ruta: '/reportes/hospitalizacion-infantil', icon: 'baby' },
       { nombre: 'Promedio Diario', descripcion: 'Promedio de consultas por especialidad', ruta: '/reportes/promedio-diario', icon: 'calendar' },
@@ -51,7 +52,7 @@ export class ReportesInicioComponent implements OnInit {
       { nombre: 'Reingresos', descripcion: 'Reingresos hospitalarios con clasificación', ruta: '/reportes/reingresos', icon: 'ingreso' },
       { nombre: 'Reingresos Tipo 3', descripcion: 'Listado de reingresos tipo 3', ruta: '/reportes/reingresos-tipo3', icon: 'archivo' },
       { nombre: 'Activos >7 Días', descripcion: 'Consultas activas mayores a 7 días', ruta: '/reportes/activos-mayores-7-dias', icon: 'enfermo' },
-      { nombre: 'Nacimientos', descripcion: 'Estadísticas de nacimientos', ruta: '/reportes/estadisticas-nacimientos', icon: 'compartir' },
+      { nombre: 'Estadísticas Nacimientos', descripcion: 'Estadísticas de nacimientos', ruta: '/reportes/estadisticas-nacimientos', icon: 'compartir' },
       { nombre: 'Procedimientos', descripcion: 'Reporte por especialidad, servicio, sexo y resumen', ruta: '/reportes/procedimientos', icon: 'datos' },
       { nombre: 'SIGSA-3 por Especialidad', descripcion: 'Consultas por especialidad, tipo y sexo', ruta: '/reportes/sigsa3-estadistica', icon: 'consultas' },
       { nombre: 'SIGSA-3 Dx Frecuentes', descripcion: 'Top 10 diagnósticos más frecuentes', ruta: '/reportes/sigsa3-dx-frecuentes', icon: 'datos' },

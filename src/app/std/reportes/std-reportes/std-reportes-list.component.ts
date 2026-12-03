@@ -41,7 +41,7 @@ export class StdReportesListComponent implements OnInit {
   readonly meses = MESES;
 
   ngOnInit(): void {
-    const recurso = this.route.paramMap.get('recurso') ?? '';
+    const recurso = this.route.snapshot.paramMap.get('recurso') ?? '';
     this.meta = buscarRecurso(recurso);
     if (!this.meta) {
       this.error = `Reporte STD desconocido: ${recurso}`;

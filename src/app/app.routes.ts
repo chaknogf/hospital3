@@ -1206,6 +1206,27 @@ export const routes: Routes = [
             path: '',
             loadComponent: () => import('./std/reportes/reportes-inicio.component').then(c => c.ReportesInicioComponent)
           },
+          // ── Reportes STD (tablas estadísticas mensuales) ──
+          {
+            path: 'std',
+            loadComponent: () => import('./std/reportes/std-reportes/std-reportes-index.component').then(c => c.StdReportesIndexComponent)
+          },
+          {
+            path: 'std/:recurso',
+            loadComponent: () => import('./std/reportes/std-reportes/std-reportes-list.component').then(c => c.StdReportesListComponent)
+          },
+          {
+            path: 'std/:recurso/nuevo',
+            loadComponent: () => import('./std/reportes/std-reportes/std-reportes-form.component').then(c => c.StdReportesFormComponent)
+          },
+          {
+            path: 'std/:recurso/editar/:id',
+            loadComponent: () => import('./std/reportes/std-reportes/std-reportes-form.component').then(c => c.StdReportesFormComponent)
+          },
+          {
+            path: 'std/:recurso/estadisticas',
+            loadComponent: () => import('./std/reportes/std-reportes/std-reportes-stats.component').then(c => c.StdReportesStatsComponent)
+          },
           {
             path: 'pacientes-atendidos',
             loadComponent: () => import('./std/reportes/pacientes-atendidos/pacientes-atendidos.component').then(c => c.PacientesAtendidosComponent)

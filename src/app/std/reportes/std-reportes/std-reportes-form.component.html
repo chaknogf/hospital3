@@ -1,0 +1,141 @@
+<div class="page-container">
+  @if (error && !meta) {
+    <div class="state-box error">{{ error }}</div>
+  }
+
+  @if (meta; as m) {
+    <form class="form-body" [class.form-loading]="cargando" (submit)="guardar()">
+      <div class="page-header">
+        <a class="btn-back" [routerLink]="['/reportes/std', m.recurso]">← Volver</a>
+        <div class="title-block">
+          <h1>{{ titulo }}</h1>
+        </div>
+      </div>
+
+      @if (error) {
+        <div class="state-box error">{{ error }}</div>
+      }
+
+      <div class="form-grid">
+        @if (m.tienePeriodo) {
+          <div class="form-group">
+            <label for="std-anio">Año</label>
+            <input
+              id="std-anio"
+              type="number"
+              min="1900"
+              max="2100"
+              [(ngModel)]="anio"
+              name="anio"
+              required
+              class="form-input"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="std-mes">Mes</label>
+            <select
+              id="std-mes"
+              [(ngModel)]="mes"
+              name="mes"
+              required
+              class="form-input"
+            >
+              <option [ngValue]="null">Seleccione...</option>
+              @for (nombre of meses; track nombre; let i = $index) {
+                <option [ngValue]="i + 1">{{ i + 1 }} - {{ nombre }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        @for (campo of m.camposTexto; track campo.campo) {
+          <div class="form-group">
+            <label [for]="campo.campo">{{ campo.etiqueta }}</label>
+            @if (campo.tipo === 'number') {
+              <input
+                [id]="campo.campo"
+                type="number"
+                [(ngModel)]="textos[campo.campo]"
+                [name]="campo.campo"
+                [placeholder]="'Ingrese ' + campo.etiqueta.toLowerCase()"
+                class="form-input"
+              />
+            } @else {
+              <input
+                [id]="campo.campo"
+                type="text"
+                [(ngModel)]="textos[campo.campo]"
+                [name]="campo.campo"
+                [placeholder]="'Ingrese ' + campo.etiqueta.toLowerCase()"
+                class="form-input"
+              />
+            }
+          </div>
+        }
+
+        @for (campo of m.camposJson; track campo.campo) {
+          <div class="form-group full-width">
+            <label [class.required]="!avanzado[campo.campo]">{{ campo.etiqueta }}</label>
+
+            @if (!avanzado[campo.campo]) {
+              <div class="json-simple-grid">
+                @for (par of pares[campo.campo] ?? []; track $index) {
+                  <div class="par-inputs">
+                    <input
+                      type="text"
+                      [(ngModel)]="par.clave"
+                      [name]="'clave-' + campo.campo + '-' + $index"
+                      placeholder="Clave"
+                      class="form-input small"
+                    />
+                    <input
+                      type="text"
+                      [(ngModel)]="par.valor"
+                      [name]="'valor-' + campo.campo + '-' + $index"
+                      placeholder="Valor"
+                      class="form-input small"
+                    />
+                  </div>
+                }
+              </div>
+              <button
+                type="button"
+                class="btn-link"
+                (click)="agregarPar(campo.campo)"
+              >
+                + Agregar campo
+              </button>
+            } @else {
+              <textarea
+                [(ngModel)]="jsonTexto[campo.campo]"
+                [name]="campo.campo + '-texto'"
+                rows="6"
+                class="form-input textarea"
+                placeholder="Ingrese JSON válido"
+              ></textarea>
+              <button
+                type="button"
+                class="btn-link"
+                (click)="alternarAvanzado(campo.campo)"
+              >
+                ← Ver simple
+              </button>
+            }
+
+            <label class="hint">Haga clic para ver modo avanzado (JSON) o simple (clave/valor).</label>
+          </div>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" [routerLink]="['/reportes/std', m.recurso]">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="guardando">
+          {{ guardando ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

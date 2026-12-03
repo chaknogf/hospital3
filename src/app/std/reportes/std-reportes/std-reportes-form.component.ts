@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { StdRecursoMeta, buscarRecurso } from './std-reportes.interface';
+import { MESES, StdRecursoMeta, buscarRecurso } from './std-reportes.interface';
 import { StdReportesService } from './std-reportes.service';
 
 interface ParConcepto {
@@ -14,7 +14,7 @@ interface ParConcepto {
   standalone: true,
   imports: [FormsModule, RouterLink],
   templateUrl: './std-reportes-form.component.html',
-  styleUrls: ['./std-reportes.shared.css', './std-reportes-form.component.css'],
+  styleUrls: ['./std-reportes.shared.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 /** Formulario dinámico para crear o actualizar un registro de cualquier tabla STD. */
@@ -22,6 +22,8 @@ export class StdReportesFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private api = inject(StdReportesService);
+
+  readonly meses = MESES;
 
   meta: StdRecursoMeta | null = null;
   registroId: number | null = null;
