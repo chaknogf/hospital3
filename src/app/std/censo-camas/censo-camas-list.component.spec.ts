@@ -30,11 +30,20 @@ describe('CensoCamasListComponent', () => {
     expect(component.val({ camas_censables: 80 }, 'camas_censables')).toBe(80);
   });
 
-  it('agrega movimientos especiales después de Días en Rango solo en el acumulado del mes', () => {
+  it('agrega una fila por cada movimiento especial después de Días en Rango', () => {
     expect(component.metricas[component.metricas.length - 1].key).toBe('dias_en_rango');
-    expect(component.metricasAcumulado.length).toBe(component.metricas.length + 1);
-    expect(component.metricasAcumulado[component.metricasAcumulado.length - 1].key).toBe('movimientos_especiales');
-    expect(component.val({ movimientos_especiales: 27 }, 'movimientos_especiales')).toBe(27);
+    expect(component.metricasAcumulado.length).toBe(component.metricas.length + 6);
+
+    const nuevas = component.metricasAcumulado.slice(-6);
+    expect(nuevas.map((m) => m.key)).toEqual([
+      'emergencia',
+      'traslado',
+      'contraindicados',
+      'huespedes',
+      'referido',
+      'fallecidos',
+    ]);
+    expect(component.val({ emergencia: 3, traslado: 5, contraindicados: 7, huespedes: 11, referido: 13, fallecidos: 17 }, 'fallecidos')).toBe(17);
   });
 
   it('formatea la fecha del encabezado diario sin desfase de zona horaria', () => {

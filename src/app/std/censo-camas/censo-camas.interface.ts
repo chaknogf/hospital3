@@ -121,7 +121,12 @@ export interface CensoEstadisticaServicio {
   dcd: number;
   dias_estancia: number;
   rotacion: number;
-  movimientos_especiales?: number;
+  emergencia?: number;
+  traslado?: number;
+  contraindicados?: number;
+  huespedes?: number;
+  referido?: number;
+  fallecidos?: number;
 }
 
 /** Indicadores agregados de todos los servicios del rango consultado. */
@@ -134,7 +139,12 @@ export interface CensoEstadisticaGlobal {
   dcd: number;
   dias_estancia: number;
   rotacion: number;
-  movimientos_especiales?: number;
+  emergencia?: number;
+  traslado?: number;
+  contraindicados?: number;
+  huespedes?: number;
+  referido?: number;
+  fallecidos?: number;
 }
 
 /** Resultado completo de las estadísticas del censo para un período. */

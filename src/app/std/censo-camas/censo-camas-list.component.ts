@@ -136,10 +136,12 @@ export class CensoCamasListComponent implements OnInit, OnDestroy {
 
   readonly metricasAcumulado = [
     ...this.metricas,
-    {
-      key: 'movimientos_especiales',
-      label: 'Movim. Emer./Trasl./Contraind./Hués./Ref./Fall.',
-    },
+    { key: 'emergencia', label: 'Emergencias' },
+    { key: 'traslado', label: 'Traslados' },
+    { key: 'contraindicados', label: 'Contraindicados' },
+    { key: 'huespedes', label: 'Huéspedes' },
+    { key: 'referido', label: 'Referidos' },
+    { key: 'fallecidos', label: 'Fallecidos' },
   ];
 
   val(obj: any, key: string): any {
