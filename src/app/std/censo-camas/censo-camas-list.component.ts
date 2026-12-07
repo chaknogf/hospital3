@@ -134,6 +134,14 @@ export class CensoCamasListComponent implements OnInit, OnDestroy {
     { key: 'dias_en_rango', label: 'Días en Rango' },
   ];
 
+  readonly metricasAcumulado = [
+    ...this.metricas,
+    {
+      key: 'movimientos_especiales',
+      label: 'Movim. Emer./Trasl./Contraind./Hués./Ref./Fall.',
+    },
+  ];
+
   val(obj: any, key: string): any {
     if (!obj) return '';
     if (key === 'camas_censables' && obj.camas_censables_total !== undefined) {

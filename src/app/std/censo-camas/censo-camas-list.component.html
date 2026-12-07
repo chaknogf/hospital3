@@ -494,7 +494,7 @@
                 </tr>
               </thead>
               <tbody>
-                @for (m of metricas; track m) {
+                @for (m of metricasAcumulado; track m) {
                   <tr>
                     <td class="td-label">{{ m.label }}</td>
                     @for (s of estadisticaMes.servicios; track s) {

@@ -121,6 +121,7 @@ export interface CensoEstadisticaServicio {
   dcd: number;
   dias_estancia: number;
   rotacion: number;
+  movimientos_especiales?: number;
 }
 
 /** Indicadores agregados de todos los servicios del rango consultado. */
@@ -133,6 +134,7 @@ export interface CensoEstadisticaGlobal {
   dcd: number;
   dias_estancia: number;
   rotacion: number;
+  movimientos_especiales?: number;
 }
 
 /** Resultado completo de las estadísticas del censo para un período. */
