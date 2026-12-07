@@ -78,7 +78,64 @@
           <div class="form-group full-width">
             <label [class.required]="!avanzado[campo.campo]">{{ campo.etiqueta }}</label>
 
-            @if (!avanzado[campo.campo]) {
+            @if (esAlimentacion && campo.campo === 'raciones') {
+              <div class="table-wrap">
+                <table class="reporte-table">
+                  <thead>
+                    <tr>
+                      <th>Servicio</th>
+                      @for (rc of racionesCampos; track rc.key) {
+                        <th>{{ rc.label }}</th>
+                      }
+                      <th>Total</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (fila of racionesServicios; track $index) {
+                      <tr>
+                        <td>
+                          <input
+                            type="text"
+                            class="form-input small"
+                            [(ngModel)]="fila.servicio"
+                            [name]="'racion-servicio-' + $index"
+                            placeholder="Ej: Pediatría"
+                          />
+                        </td>
+                        @for (rc of racionesCampos; track rc.key) {
+                          <td>
+                            <input
+                              type="number"
+                              min="0"
+                              class="form-input small"
+                              [(ngModel)]="fila[rc.key]"
+                              [name]="'racion-' + rc.key + '-' + $index"
+                            />
+                          </td>
+                        }
+                        <td class="number-cell">{{ totalRacion(fila) }}</td>
+                        <td>
+                          <button type="button" class="btn-mini danger" (click)="quitarRacionServicio($index)">Quitar</button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th>Total</th>
+                      @for (rc of racionesCampos; track rc.key) {
+                        <th class="number-cell">{{ totalRacionesColumna(rc.key) }}</th>
+                      }
+                      <th class="number-cell">{{ totalRacionesGeneral() }}</th>
+                      <th></th>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+              <button type="button" class="btn-link" (click)="agregarRacionServicio()">+ Agregar servicio</button>
+              <label class="hint">Registre las raciones por servicio. El total se calcula automáticamente.</label>
+            } @else if (!avanzado[campo.campo]) {
               <div class="json-simple-grid">
                 @for (par of pares[campo.campo] ?? []; track $index) {
                   <div class="par-inputs">
@@ -123,7 +180,9 @@
               </button>
             }
 
-            <label class="hint">Haga clic para ver modo avanzado (JSON) o simple (clave/valor).</label>
+            @if (!(esAlimentacion && campo.campo === 'raciones')) {
+              <label class="hint">Haga clic para ver modo avanzado (JSON) o simple (clave/valor).</label>
+            }
           </div>
         }
       </div>

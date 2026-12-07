@@ -25,6 +25,47 @@ export interface StdTablaInfo {
   total_registros: number;
 }
 
+/** Ración por servicio para el reporte STD de alimentación. */
+export interface StdRacionServicio {
+  servicio: string;
+  desayunos: number;
+  refaccion_matutina: number;
+  almuerzos: number;
+  refaccion_vespertina: number;
+  cenas: number;
+  colacion_nocturna: number;
+  dietas_especiales: number;
+  total?: number;
+}
+
+/** Estructura JSONB de std_aliemntacion.raciones. */
+export interface StdRaciones {
+  servicios: StdRacionServicio[];
+}
+
+export const RACIONES_CAMPOS: Array<{ key: keyof Omit<StdRacionServicio, 'servicio' | 'total'>; label: string }> = [
+  { key: 'desayunos', label: 'Desayunos' },
+  { key: 'refaccion_matutina', label: 'Refacción matutina' },
+  { key: 'almuerzos', label: 'Almuerzos' },
+  { key: 'refaccion_vespertina', label: 'Refacción vespertina' },
+  { key: 'cenas', label: 'Cenas' },
+  { key: 'colacion_nocturna', label: 'Colación nocturna' },
+  { key: 'dietas_especiales', label: 'Dietas especiales' },
+];
+
+export function crearRacionServicio(): StdRacionServicio {
+  return {
+    servicio: '',
+    desayunos: 0,
+    refaccion_matutina: 0,
+    almuerzos: 0,
+    refaccion_vespertina: 0,
+    cenas: 0,
+    colacion_nocturna: 0,
+    dietas_especiales: 0,
+  };
+}
+
 /** Fila genérica: cada tabla añade sus propias columnas. */
 export interface StdRegistro {
   id: number;

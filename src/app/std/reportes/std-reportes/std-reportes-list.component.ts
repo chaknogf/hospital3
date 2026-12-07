@@ -186,7 +186,11 @@ export class StdReportesListComponent implements OnInit {
     return this.meta.camposJson
       .map((campo) => {
         const v = registro[campo.campo];
-        if (v === null || v === undefined) return `${campo.etiqueta}: —`;
+        if (v === null || v === undefined) return `${campo.etiqueta}: -`;
+        if (this.meta?.recurso === 'aliemntacion' && campo.campo === 'raciones') {
+          const servicios = Array.isArray((v as any)?.servicios) ? (v as any).servicios.length : 0;
+          return `${campo.etiqueta}: ${servicios} servicio(s)`;
+        }
         if (Array.isArray(v)) return `${campo.etiqueta}: ${v.length} ítems`;
         if (typeof v === 'object') {
           return `${campo.etiqueta}: ${Object.keys(v as object).length} conceptos`;

@@ -206,4 +206,45 @@ describe('StdReportesFormComponent', () => {
       'anestesias',
     ]);
   });
+
+  it('construye el payload de raciones por servicio para alimentación', async () => {
+    const { component, api } = await crear('aliemntacion');
+
+    component.anio = 2026;
+    component.mes = 5;
+    component.racionesServicios = [
+      {
+        servicio: 'Pediatría',
+        desayunos: 10,
+        refaccion_matutina: 10,
+        almuerzos: 10,
+        refaccion_vespertina: 10,
+        cenas: 10,
+        colacion_nocturna: 0,
+        dietas_especiales: 2,
+      },
+    ];
+
+    component.guardar();
+
+    expect(api.crear).toHaveBeenCalledWith(
+      'aliemntacion',
+      jasmine.objectContaining({
+        anio: 2026,
+        mes: 5,
+        raciones: {
+          servicios: [
+            jasmine.objectContaining({
+              servicio: 'Pediatría',
+              desayunos: 10,
+              almuerzos: 10,
+              cenas: 10,
+              dietas_especiales: 2,
+              total: 52,
+            }),
+          ],
+        },
+      })
+    );
+  });
 });

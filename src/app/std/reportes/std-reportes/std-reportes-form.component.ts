@@ -1,7 +1,15 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MESES, StdRecursoMeta, buscarRecurso, stdBasePath } from './std-reportes.interface';
+import {
+  MESES,
+  RACIONES_CAMPOS,
+  StdRacionServicio,
+  StdRecursoMeta,
+  buscarRecurso,
+  crearRacionServicio,
+  stdBasePath,
+} from './std-reportes.interface';
 import { StdReportesService } from './std-reportes.service';
 
 interface ParConcepto {
@@ -39,6 +47,9 @@ export class StdReportesFormComponent implements OnInit {
   avanzado: Record<string, boolean> = {};
   jsonTexto: Record<string, string> = {};
 
+  readonly racionesCampos = RACIONES_CAMPOS;
+  racionesServicios: StdRacionServicio[] = [crearRacionServicio()];
+
   ngOnInit(): void {
     const recurso = this.route.snapshot.paramMap.get('recurso') ?? '';
     const meta = buscarRecurso(recurso);
@@ -67,6 +78,10 @@ export class StdReportesFormComponent implements OnInit {
     return this.registroId ? `Editar ${this.meta.nombre}` : `Nuevo ${this.meta.nombre}`;
   }
 
+  get esAlimentacion(): boolean {
+    return this.meta?.recurso === 'aliemntacion';
+  }
+
   cargar(id: number): void {
     if (!this.meta) return;
     this.cargando = true;
@@ -87,6 +102,7 @@ export class StdReportesFormComponent implements OnInit {
         for (const campo of this.meta!.camposJson) {
           this.inicializarJson(campo.campo, registro[campo.campo]);
         }
+        this.cargarRacionesDesdeRegistro(registro as Record<string, unknown>);
         this.cargando = false;
       },
       error: () => {
@@ -94,6 +110,30 @@ export class StdReportesFormComponent implements OnInit {
         this.cargando = false;
       },
     });
+  }
+
+  agregarRacionServicio(): void {
+    this.racionesServicios = [...this.racionesServicios, crearRacionServicio()];
+  }
+
+  quitarRacionServicio(indice: number): void {
+    if (this.racionesServicios.length === 1) {
+      this.racionesServicios = [crearRacionServicio()];
+      return;
+    }
+    this.racionesServicios = this.racionesServicios.filter((_, i) => i !== indice);
+  }
+
+  totalRacion(servicio: StdRacionServicio): number {
+    return this.racionesCampos.reduce((acc, campo) => acc + (Number(servicio[campo.key]) || 0), 0);
+  }
+
+  totalRacionesColumna(key: keyof Omit<StdRacionServicio, 'servicio' | 'total'>): number {
+    return this.racionesServicios.reduce((acc, s) => acc + (Number(s[key]) || 0), 0);
+  }
+
+  totalRacionesGeneral(): number {
+    return this.racionesServicios.reduce((acc, s) => acc + this.totalRacion(s), 0);
   }
 
   agregarPar(campo: string): void {
@@ -118,8 +158,7 @@ export class StdReportesFormComponent implements OnInit {
       try {
         const valor = JSON.parse(texto);
         if (valor !== null && !this.esPlano(valor)) {
-          this.error =
-            'El JSON tiene objetos o listas anidadas; edítalo en el editor avanzado.';
+          this.error = 'El JSON tiene objetos o listas anidadas; edítalo en el editor avanzado.';
           return;
         }
         this.pares[campo] =
@@ -166,6 +205,10 @@ export class StdReportesFormComponent implements OnInit {
 
     for (const campo of meta.camposJson) {
       const nombre = campo.campo;
+      if (this.esAlimentacion && nombre === 'raciones') {
+        payload[nombre] = this.construirRacionesPayload();
+        continue;
+      }
       if (this.avanzado[nombre]) {
         const texto = (this.jsonTexto[nombre] ?? '').trim();
         if (!texto) {
@@ -200,6 +243,48 @@ export class StdReportesFormComponent implements OnInit {
     });
   }
 
+  private cargarRacionesDesdeRegistro(registro: Record<string, unknown>): void {
+    if (!this.esAlimentacion) return;
+    const raciones = registro['raciones'] as any;
+    const servicios = Array.isArray(raciones?.servicios) ? raciones.servicios : null;
+    if (!servicios || servicios.length === 0) {
+      this.racionesServicios = [crearRacionServicio()];
+      return;
+    }
+    this.racionesServicios = servicios.map((s: any) => ({
+      servicio: String(s?.servicio ?? ''),
+      desayunos: Number(s?.desayunos ?? 0) || 0,
+      refaccion_matutina: Number(s?.refaccion_matutina ?? 0) || 0,
+      almuerzos: Number(s?.almuerzos ?? 0) || 0,
+      refaccion_vespertina: Number(s?.refaccion_vespertina ?? 0) || 0,
+      cenas: Number(s?.cenas ?? 0) || 0,
+      colacion_nocturna: Number(s?.colacion_nocturna ?? 0) || 0,
+      dietas_especiales: Number(s?.dietas_especiales ?? 0) || 0,
+    }));
+  }
+
+  private construirRacionesPayload(): { servicios: StdRacionServicio[] } | null {
+    const servicios = this.racionesServicios
+      .map((s) => ({
+        servicio: (s.servicio ?? '').trim(),
+        desayunos: Number(s.desayunos) || 0,
+        refaccion_matutina: Number(s.refaccion_matutina) || 0,
+        almuerzos: Number(s.almuerzos) || 0,
+        refaccion_vespertina: Number(s.refaccion_vespertina) || 0,
+        cenas: Number(s.cenas) || 0,
+        colacion_nocturna: Number(s.colacion_nocturna) || 0,
+        dietas_especiales: Number(s.dietas_especiales) || 0,
+      }))
+      .filter((s) => {
+        const tieneServicio = s.servicio.length > 0;
+        const tieneValores = this.racionesCampos.some((c) => (Number(s[c.key]) || 0) !== 0);
+        return tieneServicio || tieneValores;
+      })
+      .map((s) => ({ ...s, total: this.totalRacion(s) }));
+
+    return servicios.length ? { servicios } : null;
+  }
+
   private inicializarJson(campo: string, valor: unknown): void {
     this.pares[campo] = [{ clave: '', valor: '' }];
     this.jsonTexto[campo] = '';
@@ -210,9 +295,10 @@ export class StdReportesFormComponent implements OnInit {
     }
     if (this.esPlano(valor)) {
       this.avanzado[campo] = false;
-      const pares = Object.entries(valor as Record<string, unknown>).map(
-        ([clave, v]) => ({ clave, valor: v === null ? '' : String(v) })
-      );
+      const pares = Object.entries(valor as Record<string, unknown>).map(([clave, v]) => ({
+        clave,
+        valor: v === null ? '' : String(v),
+      }));
       this.pares[campo] = pares.length ? pares : [{ clave: '', valor: '' }];
     } else {
       this.avanzado[campo] = true;
@@ -254,9 +340,7 @@ export class StdReportesFormComponent implements OnInit {
     const detalle = (err as { error?: { detail?: unknown } })?.error?.detail;
     if (typeof detalle === 'string') return detalle;
     if (Array.isArray(detalle)) {
-      return detalle
-        .map((d) => (d as { msg?: string })?.msg ?? 'Dato inválido')
-        .join('. ');
+      return detalle.map((d) => (d as { msg?: string })?.msg ?? 'Dato inválido').join('. ');
     }
     return 'No se pudo guardar el registro.';
   }
