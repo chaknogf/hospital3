@@ -144,10 +144,16 @@ export interface Sigsa3DxZResponse {
   desde: string;
   hasta: string;
   codigos_filtrados: string[];
+  tipo_consulta?: string | null;
+  sexo?: string | null;
   datos: Sigsa3DxZItem[];
   total_general: number;
-  total_pacientes?: number;
+  total_pacientes?: number | null;
   generado_en: string;
+  secciones?: {
+    solo_tipo_consulta: Sigsa3DxZResponse;
+    tipo_consulta_y_sexo: Sigsa3DxZResponse;
+  };
 }
 
 /** Estado de avance del proceso de normalización de registros SIGSA-3. */

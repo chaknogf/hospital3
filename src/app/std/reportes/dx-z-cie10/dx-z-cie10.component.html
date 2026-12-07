@@ -9,7 +9,27 @@
   <div class="filtros-bar">
     <label>Desde: <input type="date" [(ngModel)]="desde" /></label>
     <label>Hasta: <input type="date" [(ngModel)]="hasta" /></label>
+    <label>Tipo consulta:
+      <select [(ngModel)]="tipoConsulta">
+        <option value="">Todas</option>
+        @for (tc of tiposConsulta.slice(1); track tc) {
+          <option [value]="tc">{{ tc }}</option>
+        }
+      </select>
+    </label>
+    <label>Sexo:
+      <select [(ngModel)]="sexo">
+        <option value="">Todos</option>
+        <option value="F">Femenino</option>
+        <option value="M">Masculino</option>
+      </select>
+    </label>
     <button class="btn-primary" (click)="cargar()">Buscar</button>
+  </div>
+
+  <div class="help-note">
+    <span><strong>Z762, Z39*, Z014:</strong> filtran por tipo de consulta y sexo.</span>
+    <span><strong>Z34, Z341-Z344:</strong> filtran solo por tipo de consulta.</span>
   </div>
 
   @if (cargando) {

@@ -36,6 +36,16 @@ export class DxZCie10Component implements OnInit {
   error: string | null = null;
   desde = '';
   hasta = '';
+  tipoConsulta = '';
+  sexo = '';
+
+  readonly tiposConsulta = [
+    '',
+    '1 Primera',
+    '2 Reconsulta',
+    '3 Emergencia',
+    '4 Interconsulta',
+  ];
 
   ngOnInit(): void {
     const hoy = new Date();
@@ -50,6 +60,11 @@ export class DxZCie10Component implements OnInit {
     this.error = null;
     this.dataZ34 = null;
     this.dataZ10 = null;
+    this.z10PivotRows = [];
+    this.z10TotalesPorCodigo = [0, 0, 0];
+
+    const tipoConsulta = this.tipoConsulta || undefined;
+    const sexo = this.sexo || undefined;
 
     let completados = 0;
     const total = 2;
@@ -61,12 +76,12 @@ export class DxZCie10Component implements OnInit {
       }
     };
 
-    this.api.sigsa3DxZ34(this.desde, this.hasta).subscribe({
+    this.api.sigsa3DxZ34(this.desde, this.hasta, tipoConsulta, sexo).subscribe({
       next: (res) => { this.dataZ34 = res; verificarListo(); },
-      error: () => { this.error = 'Error al cargar diagnósticos Z:34'; this.cargando = false; }
+      error: () => { this.error = 'Error al cargar diagnósticos Z'; this.cargando = false; }
     });
 
-    this.api.sigsa3DxZ10(this.desde, this.hasta).subscribe({
+    this.api.sigsa3DxZ10(this.desde, this.hasta, tipoConsulta, sexo).subscribe({
       next: (res) => { this.dataZ10 = res; this.procesarPivotZ10(); verificarListo(); },
       error: () => { this.error = 'Error al cargar diagnósticos Z:10'; this.cargando = false; }
     });

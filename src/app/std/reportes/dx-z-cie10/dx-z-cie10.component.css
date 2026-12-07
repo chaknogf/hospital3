@@ -32,3 +32,20 @@
 }
 .total-col { background: var(--theme-primary-dim); }
 .pivot-table tfoot .total-sub { color: var(--theme-primary); }
+
+.help-note {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--theme-primary) 6%, transparent);
+  border: var(--theme-border-width) solid color-mix(in srgb, var(--theme-primary) 20%, transparent);
+  border-radius: var(--theme-radius-md);
+  color: var(--theme-text-muted);
+  font-size: var(--theme-font-size-sm);
+}
+.help-note strong { color: var(--theme-text); }
+.filtros-bar select {
+  min-width: 160px;
+}

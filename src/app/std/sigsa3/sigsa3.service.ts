@@ -288,9 +288,9 @@ export class Sigsa3Service extends BaseApiService {
     );
   }
 
-  sigsa3DxZ34(desde: string, hasta: string): Observable<Sigsa3DxZResponse> {
+  sigsa3DxZ34(desde: string, hasta: string, tipo_consulta?: string, sexo?: string): Observable<Sigsa3DxZResponse> {
     this.isLoading.set(true);
-    const params = this.limpiarParametros({ desde, hasta });
+    const params = this.limpiarParametros({ desde, hasta, tipo_consulta, sexo });
     return this.http.get<Sigsa3DxZResponse>(
       `${this.baseUrl}/sigsa3/dx/z34`, { params }
     ).pipe(
@@ -299,9 +299,9 @@ export class Sigsa3Service extends BaseApiService {
     );
   }
 
-  sigsa3DxZ10(desde: string, hasta: string): Observable<Sigsa3DxZResponse> {
+  sigsa3DxZ10(desde: string, hasta: string, tipo_consulta?: string, sexo?: string): Observable<Sigsa3DxZResponse> {
     this.isLoading.set(true);
-    const params = this.limpiarParametros({ desde, hasta });
+    const params = this.limpiarParametros({ desde, hasta, tipo_consulta, sexo });
     return this.http.get<Sigsa3DxZResponse>(
       `${this.baseUrl}/sigsa3/dx/z10`, { params }
     ).pipe(
