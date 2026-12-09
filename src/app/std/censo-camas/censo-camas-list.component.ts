@@ -61,7 +61,9 @@ export class CensoCamasListComponent implements OnInit, OnDestroy {
   tabActiva: 'registros' | 'estadisticas' | 'hospitalizacion' = 'registros';
   estadisticaHoy: CensoEstadisticaResponse | null = null;
   estadisticaMes: CensoEstadisticaResponse | null = null;
+  estadisticaAnio: CensoEstadisticaResponse | null = null;
   cargandoEstadisticas = false;
+  cargandoEstadisticaAnio = false;
   cargandoTablaHospitalizacionDiaria = false;
   hospitalizacionDiaria: HospitalizacionDiariaItem[] = [];
   fechaEstadistica: string = this.fechaAyer();
@@ -392,6 +394,7 @@ export class CensoCamasListComponent implements OnInit, OnDestroy {
     });
 
     this.cargarEstadisticasHoy(fechaSeleccionada);
+    this.cargarEstadisticaAnio(fechaSeleccionada);
   }
 
   /** Carga estadísticas para una fecha específica (seleccionada por el usuario) */
@@ -413,6 +416,26 @@ export class CensoCamasListComponent implements OnInit, OnDestroy {
     });
 
     this.cargarEstadisticasHoy(fecha);
+    this.cargarEstadisticaAnio(fecha);
+  }
+
+  /** Acumulado del año en curso hasta la fecha seleccionada (o ayer). */
+  cargarEstadisticaAnio(fechaBase = this.fechaEstadistica || this.fechaAyer()): void {
+    this.cargandoEstadisticaAnio = true;
+    const inicioAnio = this.primeroDelAnio(fechaBase);
+
+    this.censoService.getEstadisticas(inicioAnio, fechaBase).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.estadisticaAnio = res;
+        this.cargandoEstadisticaAnio = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.estadisticaAnio = null;
+        this.cargandoEstadisticaAnio = false;
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   /** Fecha de ayer (el censo refleja cómo amaneció el día anterior) */
@@ -436,6 +459,11 @@ export class CensoCamasListComponent implements OnInit, OnDestroy {
   private primeroDelMes(fechaBase?: string): string {
     const d = fechaBase ? new Date(fechaBase + 'T12:00:00') : new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+  }
+
+  private primeroDelAnio(fechaBase?: string): string {
+    const d = fechaBase ? new Date(fechaBase + 'T12:00:00') : new Date();
+    return `${d.getFullYear()}-01-01`;
   }
 
   // Pagination
