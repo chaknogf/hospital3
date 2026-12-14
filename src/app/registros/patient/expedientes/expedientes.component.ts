@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRe
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Subject } from 'rxjs';
+import { Subject, firstValueFrom } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { PacienteResumen } from '../../../interface/interfaces';
 import { PacienteService } from '../paciente.service';
@@ -148,15 +148,25 @@ export class ExpedientesComponent implements OnInit, OnDestroy {
   }
 
   async descargarExcel(): Promise<void> {
-    const rows = this.pacientes.map((p: PacienteResumen) => ({
-      Nombre: this.nombreCompleto(p),
-      Expediente: p.expediente || '-',
-      'Fecha Nacimiento': p.fecha_nacimiento || '-',
-      Sexo: p.sexo === 'M' ? 'Masculino' : 'Femenino',
-      'Última Consulta': p.ultima_consulta || '-',
-      Estado: p.estado || '-',
-    }));
-    if (!rows.length) { alert('No hay datos para exportar.'); return; }
+    this.cargando = true;
+    this.cdr.markForCheck();
+    try {
+      const filtros = { ...this.filtros, skip: 0, limit: 100000 };
+      const obs$ =
+        this.modo === 'recientes'
+          ? this.api.getPacientesConConsultasRecientes(filtros)
+          : this.api.getPacientesSinConsultasRecientes(filtros);
+      const res = await firstValueFrom(obs$);
+      const pacientes = res?.pacientes ?? [];
+      const rows = pacientes.map((p: PacienteResumen) => ({
+        Nombre: this.nombreCompleto(p),
+        Expediente: p.expediente || '-',
+        'Fecha Nacimiento': p.fecha_nacimiento || '-',
+        Sexo: p.sexo === 'M' ? 'Masculino' : 'Femenino',
+        'Última Consulta': p.ultima_consulta || '-',
+        Estado: p.estado || '-',
+      }));
+      if (!rows.length) { alert('No hay datos para exportar.'); return; }
     const { default: ExcelJS } = await import('exceljs');
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Expedientes');
@@ -172,6 +182,10 @@ export class ExpedientesComponent implements OnInit, OnDestroy {
     a.click();
     URL.revokeObjectURL(url);
     this.cdr.markForCheck();
+    } finally {
+      this.cargando = false;
+      this.cdr.markForCheck();
+    }
   }
 
   volver(): void {
