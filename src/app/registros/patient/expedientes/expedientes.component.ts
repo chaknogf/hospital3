@@ -151,13 +151,26 @@ export class ExpedientesComponent implements OnInit, OnDestroy {
     this.cargando = true;
     this.cdr.markForCheck();
     try {
-      const filtros = { ...this.filtros, skip: 0, limit: 100000 };
-      const obs$ =
-        this.modo === 'recientes'
-          ? this.api.getPacientesConConsultasRecientes(filtros)
-          : this.api.getPacientesSinConsultasRecientes(filtros);
-      const res = await firstValueFrom(obs$);
-      const pacientes = res?.pacientes ?? [];
+      // El backend limita `limit` a 500, así que se recorren las páginas
+      // necesarias para exportar todos los registros del filtro actual.
+      const pageSize = 500;
+      const pacientes: PacienteResumen[] = [];
+      let skip = 0;
+      let total = 0;
+      do {
+        const filtros = { ...this.filtros, skip, limit: pageSize };
+        const obs$ =
+          this.modo === 'recientes'
+            ? this.api.getPacientesConConsultasRecientes(filtros)
+            : this.api.getPacientesSinConsultasRecientes(filtros);
+        const res = await firstValueFrom(obs$);
+        total = res?.total ?? 0;
+        const pagina = res?.pacientes ?? [];
+        if (!pagina.length) break;
+        pacientes.push(...pagina);
+        skip += pagina.length;
+      } while (skip < total);
+
       const rows = pacientes.map((p: PacienteResumen) => ({
         Nombre: this.nombreCompleto(p),
         Expediente: p.expediente || '-',
@@ -167,21 +180,24 @@ export class ExpedientesComponent implements OnInit, OnDestroy {
         Estado: p.estado || '-',
       }));
       if (!rows.length) { alert('No hay datos para exportar.'); return; }
-    const { default: ExcelJS } = await import('exceljs');
-    const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet('Expedientes');
-    ws.columns = Object.keys(rows[0]).map(k => ({ header: k, key: k, width: Math.max(k.length, 18) }));
-    ws.addRows(rows);
-    const buffer = await wb.xlsx.writeBuffer();
-    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    const label = this.modo === 'recientes' ? 'con_consulta' : 'sin_consulta';
-    a.download = `expedientes_${label}_${new Date().toISOString().slice(0, 10)}.xlsx`;
-    a.click();
-    URL.revokeObjectURL(url);
-    this.cdr.markForCheck();
+
+      const { default: ExcelJS } = await import('exceljs');
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('Expedientes');
+      ws.columns = Object.keys(rows[0]).map(k => ({ header: k, key: k, width: Math.max(k.length, 18) }));
+      ws.addRows(rows);
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const label = this.modo === 'recientes' ? 'con_consulta' : 'sin_consulta';
+      a.download = `expedientes_${label}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      this.cdr.markForCheck();
+    } catch {
+      alert('No se pudo generar el Excel. Intente de nuevo.');
     } finally {
       this.cargando = false;
       this.cdr.markForCheck();
