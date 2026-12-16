@@ -286,12 +286,17 @@ export class QuirofanoComponent implements OnInit, OnDestroy {
   // ══════════════════════════════════════════════════════════
   // NAVEGACIÓN / ACCIONES
   // ══════════════════════════════════════════════════════════
+  /** El rol `sop` puede registrar/editar, pero no eliminar intervenciones. */
+  get esSop(): boolean {
+    return (this.auth.role() || localStorage.getItem('role') || '').toLowerCase() === 'sop';
+  }
+
   private getBasePath(): string {
     const role = (this.auth.role() || localStorage.getItem('role') || '').toLowerCase();
     if (role === 'enfermeria' || role === 'paramedic' || role === 'read_only') {
       return '/enfermeria';
     }
-    if (role === 'medico' || role === 'admin') {
+    if (role === 'medico' || role === 'medic' || role === 'admin' || role === 'sop') {
       const url = this.router.url;
       if (url.includes('/clinica/')) {
         return '/clinica';
@@ -313,7 +318,7 @@ export class QuirofanoComponent implements OnInit, OnDestroy {
       return;
     }
     if (url.includes('/clinica/')) {
-      this.router.navigate(['../quirofano/resumen'], { relativeTo: this.route });
+      this.router.navigate(['/clinica/quirofano-resumen']);
       return;
     }
     if (url.includes('/estadistica/')) {
@@ -325,7 +330,7 @@ export class QuirofanoComponent implements OnInit, OnDestroy {
       this.router.navigate(['/enfermeria/quirofano/resumen']);
       return;
     }
-    this.router.navigate(['/clinica/quirofano/resumen']);
+    this.router.navigate(['/clinica/quirofano-resumen']);
   }
 
   editarIntervencion(id: number): void { this.router.navigate([`${this.getBasePath()}/quirofano/editar`, id]); }

@@ -2,8 +2,12 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { SafeHtml } from '@angular/platform-browser';
 import { IconService } from '../../service/icon.service';
+import { AuthService } from '../../service/auth.service';
 import { menuColor } from '../module-menu';
-import { ModuleNavConfig } from '../module-nav';
+import { ModuleNavConfig, ModuleNavItem } from '../module-nav';
+
+/** Secciones visibles para el rol `sop` dentro del módulo de clínica. */
+const SOP_NAV_RUTAS = new Set(['pacientes-activos', 'quirofano', 'quirofano-resumen']);
 
 const EMPTY_NAV: ModuleNavConfig = {
   title: 'Módulo',
@@ -24,11 +28,23 @@ const EMPTY_NAV: ModuleNavConfig = {
 export class ModuleShellComponent {
   private route = inject(ActivatedRoute);
   private iconS = inject(IconService);
+  private auth = inject(AuthService);
 
   readonly config: ModuleNavConfig = this.route.snapshot.data['module'] ?? EMPTY_NAV;
   readonly menuColor = menuColor;
   readonly sidebarAbierta = signal(false);
   readonly icons: Record<string, SafeHtml> = {};
+
+  /** El rol `sop` solo ve las secciones que tiene permitidas. */
+  get esSop(): boolean {
+    const rol = (this.auth.role() || localStorage.getItem('role') || '').toLowerCase();
+    return rol === 'sop';
+  }
+
+  get items(): ModuleNavItem[] {
+    if (!this.esSop) return this.config.items;
+    return this.config.items.filter((item) => SOP_NAV_RUTAS.has(item.ruta));
+  }
 
   constructor() {
     this.icons['menu'] = this.iconS.getIcon('menuIcon');

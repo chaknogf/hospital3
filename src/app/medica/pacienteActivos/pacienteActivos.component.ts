@@ -7,6 +7,7 @@ import { takeUntil } from 'rxjs/operators';
 import { ConsultaService } from '../../registros/consultas/consultas.service';
 import { ConsultaOut } from '../../interface/consultas';
 import { DatosExtraPipe } from '../../pipes/datos-extra.pipe';
+import { AuthService } from '../../service/auth.service';
 
 /** Estados que YA no cuentan como paciente activo. */
 const ESTADOS_INACTIVOS = new Set(['egreso', 'archivo']);
@@ -23,7 +24,13 @@ const ESTADOS_INACTIVOS = new Set(['egreso', 'archivo']);
 export class PacienteActivosComponent implements OnInit, OnDestroy {
   private api = inject(ConsultaService);
   private router = inject(Router);
+  private auth = inject(AuthService);
   private destroy$ = new Subject<void>();
+
+  /** El rol `sop` solo consulta el listado (no abre notas ni historia clínica). */
+  get esSop(): boolean {
+    return (this.auth.role() || localStorage.getItem('role') || '').toLowerCase() === 'sop';
+  }
 
   consultas: ConsultaOut[] = [];
   cargando = signal(false);
@@ -161,6 +168,6 @@ export class PacienteActivosComponent implements OnInit, OnDestroy {
   }
 
   volver(): void {
-    this.router.navigate(['/clinica']);
+    this.router.navigate([this.esSop ? '/clinica/quirofano' : '/clinica']);
   }
 }

@@ -41,7 +41,7 @@ export class AuthService {
         this.token.set(response.access_token);
         this.preCacheReferenceData();
         this.getCurrentUser().subscribe({
-          next: () => this.router.navigate(['/dash']),
+          next: () => this.router.navigate([this.rutaInicioPorRol()]),
           error: () => this.router.navigate(['/dash'])
         });
       }),
@@ -99,6 +99,12 @@ export class AuthService {
   }
 
   // ── Privados ───────────────────────────────────────────
+  /** El rol `sop` aterriza directamente en el módulo de quirófano. */
+  private rutaInicioPorRol(): string {
+    const rol = (this.role() ?? localStorage.getItem('role') ?? '').toLowerCase();
+    return rol === 'sop' ? '/clinica/quirofano' : '/dash';
+  }
+
   private tokenExpirado(token: string): boolean {
     try {
       const parte = token.split('.')[1];

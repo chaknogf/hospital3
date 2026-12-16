@@ -70,6 +70,7 @@ export class QuirofanoFormComponent implements OnInit {
 
   form: FormGroup = this.fb.group({
     expediente: ['', Validators.required],
+    registrado_por: ['', [Validators.required, Validators.maxLength(150)]],
     especialidad_id: [null, Validators.required],
     procedimiento_principal: ['', Validators.required],
     procedimiento_2: [''],
@@ -134,6 +135,7 @@ export class QuirofanoFormComponent implements OnInit {
   get faltantes(): string[] {
     const pendientes: string[] = [];
     if (this.form.get('expediente')?.invalid) pendientes.push('Expediente');
+    if (this.form.get('registrado_por')?.invalid) pendientes.push('Persona que registra la información');
     if (this.form.get('especialidad_id')?.invalid) pendientes.push('Especialidad');
     if (this.form.get('procedimiento_principal')?.invalid) pendientes.push('Procedimiento principal');
     if (!this.pacienteId) pendientes.push('Paciente vinculado');
@@ -305,6 +307,7 @@ export class QuirofanoFormComponent implements OnInit {
         this.consultaId = data.consulta_id ?? this.consultaId;
         this.form.patchValue({
           expediente: data.expediente || data.paciente_id?.toString() || '',
+          registrado_por: data.datos_extra?.registrado_por ?? '',
           procedimiento_principal: data.procedimiento_principal || data.procedimiento_principal_catalogo_nombre || '',
           procedimiento_2: data.procedimiento_2 || data.procedimiento_2_catalogo_nombre || '',
           procedimiento_3: data.procedimiento_3 || data.procedimiento_3_catalogo_nombre || '',
@@ -387,6 +390,7 @@ export class QuirofanoFormComponent implements OnInit {
       hora_finaliza_intervencion: v.hora_finaliza_intervencion || undefined,
       hora_finaliza_limpieza_prepara_quirofano: v.hora_finaliza_limpieza_prepara_quirofano || undefined,
       observaciones: v.observaciones || undefined,
+      registrado_por: (v.registrado_por ?? '').trim() || undefined,
       datos_extra: this.construirDatosExtra(v),
     };
 
@@ -416,7 +420,7 @@ export class QuirofanoFormComponent implements OnInit {
     if (role === 'enfermeria' || role === 'paramedic' || role === 'read_only') {
       return '/enfermeria';
     }
-    if (role === 'medico' || role === 'admin') {
+    if (role === 'medico' || role === 'medic' || role === 'admin' || role === 'sop') {
       const url = this.router.url;
       if (url.includes('/clinica/')) {
         return '/clinica';

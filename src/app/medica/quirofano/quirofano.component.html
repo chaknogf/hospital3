@@ -334,13 +334,15 @@
                       >
                         <span [innerHTML]="icons['edit']"></span>
                       </button>
-                      <button
-                        class="btn-sm danger"
-                        (click)="eliminarIntervencion(i.intervencion_id)"
-                        title="Eliminar"
-                      >
-                        <span [innerHTML]="icons['delete']"></span>
-                      </button>
+                      @if (!esSop) {
+                        <button
+                          class="btn-sm danger"
+                          (click)="eliminarIntervencion(i.intervencion_id)"
+                          title="Eliminar"
+                        >
+                          <span [innerHTML]="icons['delete']"></span>
+                        </button>
+                      }
                     </div>
                   </td>
                 </tr>

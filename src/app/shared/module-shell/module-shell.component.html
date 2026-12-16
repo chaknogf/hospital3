@@ -1,12 +1,14 @@
 <div class="mod-shell" [style.--accent]="config.accent">
   <aside class="mod-sidebar no-imprimir" [class.is-open]="sidebarAbierta()">
     <header class="mod-brand">
-      <a class="mod-back" routerLink="/dash">
-        @if (icons["regresar"]) {
-          <span class="mod-back-icon" [innerHTML]="icons['regresar']"></span>
-        }
-        Menú principal
-      </a>
+      @if (!esSop) {
+        <a class="mod-back" routerLink="/dash">
+          @if (icons["regresar"]) {
+            <span class="mod-back-icon" [innerHTML]="icons['regresar']"></span>
+          }
+          Menú principal
+        </a>
+      }
       <p class="mod-kicker">Módulo</p>
       <h1 class="mod-title">{{ config.title }}</h1>
       @if (config.subtitle) {
@@ -15,7 +17,7 @@
     </header>
 
     <nav class="mod-nav" [attr.aria-label]="'Secciones de ' + config.title">
-      @for (opt of config.items; track opt.ruta) {
+      @for (opt of items; track opt.ruta) {
         <a
           class="mod-link"
           [routerLink]="opt.ruta"

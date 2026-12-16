@@ -10,6 +10,7 @@ export const roles: Values[] = [
   { label: 'Administrador', value: 'admin' },
   { label: 'Editor', value: 'editor' },
   { label: 'Solo lectura', value: 'read_only' },
+  { label: 'SOP', value: 'sop' },
   { label: 'Registros', value: 'registro' },
   { label: 'Estadistica', value: 'std' },
   { label: 'UISAU', value: 'uisau' },

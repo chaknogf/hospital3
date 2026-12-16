@@ -1,7 +1,10 @@
 // guards/role.guard.ts
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateChildFn, CanActivateFn, Router, UrlTree } from '@angular/router';
 import { AuthService } from './service/auth.service';
+
+/** Ruta de inicio del rol `sop` (módulo de quirófano dentro de clínica). */
+export const SOP_HOME = '/clinica/quirofano';
 
 /**
  * Crea un guard que permite navegar a los roles indicados.
@@ -14,7 +17,7 @@ export const roleGuard = (rolesPermitidos: string[]): CanActivateFn => {
     const auth = inject(AuthService);
     const router = inject(Router);
 
-    const rolUsuario = auth.role();
+    const rolUsuario = (auth.role() || localStorage.getItem('role') || '').toLowerCase();
 
     // El rol de solo lectura puede ingresar a cualquier módulo para ver,
     // pero no puede editar/crear/eliminar (backend retorna 403).
@@ -26,7 +29,43 @@ export const roleGuard = (rolesPermitidos: string[]): CanActivateFn => {
       return true;
     }
 
-    router.navigate(['/dash']);
+    router.navigate([rolUsuario === 'sop' ? SOP_HOME : '/dash']);
     return false;
   };
+};
+
+/**
+ * Rutas permitidas para el rol `sop`: únicamente el listado y formulario de
+ * quirófano, el resumen quirúrgico y pacientes activos dentro de `/clinica`.
+ */
+export function esRutaPermitidaSop(url: string): boolean {
+  const path = url.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+  return (
+    path === '/clinica/pacientes-activos' ||
+    path === '/clinica/quirofano' ||
+    path === '/clinica/quirofano/nueva' ||
+    path.startsWith('/clinica/quirofano/editar/') ||
+    path === '/clinica/quirofano-resumen' ||
+    path === '/clinica/quirofano/resumen'
+  );
+}
+
+/**
+ * Guard de alcance global para el rol `sop`: cualquier ruta fuera del módulo
+ * de quirófano/pacientes activos se redirige a su vista de inicio.
+ */
+export const sopScopeGuard: CanActivateChildFn = (_childRoute, state): boolean | UrlTree => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const rolUsuario = (auth.role() || localStorage.getItem('role') || '').toLowerCase();
+
+  if (rolUsuario !== 'sop') {
+    return true;
+  }
+
+  if (esRutaPermitidaSop(state.url)) {
+    return true;
+  }
+
+  return router.createUrlTree([SOP_HOME]);
 };

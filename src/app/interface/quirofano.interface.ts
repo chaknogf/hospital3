@@ -66,9 +66,21 @@ export interface EquipoQuirurgico {
   medico_apoyo?: string | null;
 }
 
+/** Entrada del historial de atribución (creación/actualización) del registro. */
+export interface HistorialRegistroIntervencion {
+  accion: string;
+  registrado_por?: string | null;
+  usuario?: string | null;
+  fecha?: string;
+}
+
 /** Datos adicionales (columna JSONB `datos_extra`) de una intervención. */
 export interface DatosExtraIntervencion {
   equipo?: EquipoQuirurgico;
+  /** Persona que registró/actualizó la información. */
+  registrado_por?: string | null;
+  /** Historial acumulado de creación y actualizaciones. */
+  historial_registro?: HistorialRegistroIntervencion[];
   [key: string]: unknown;
 }
 
@@ -152,6 +164,8 @@ export interface IntervencionCreate {
   hora_finaliza_intervencion?: string;
   hora_finaliza_limpieza_prepara_quirofano?: string;
   observaciones?: string;
+  /** Persona que registra la información (atribución de creación). */
+  registrado_por?: string;
   datos_extra?: DatosExtraIntervencion | null;
 }
 
@@ -182,6 +196,8 @@ export interface IntervencionUpdate {
   hora_finaliza_intervencion?: string;
   hora_finaliza_limpieza_prepara_quirofano?: string;
   observaciones?: string;
+  /** Persona que registra la información (atribución de actualización). */
+  registrado_por?: string;
   datos_extra?: DatosExtraIntervencion | null;
   activo?: boolean;
 }

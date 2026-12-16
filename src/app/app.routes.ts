@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { AuthGuard } from './guards/auth.guard';
-import { roleGuard } from './role.guard';
+import { roleGuard, sopScopeGuard } from './role.guard';
 import {
   ESTADISTICA_NAV,
   MEDICA_NAV,
@@ -30,6 +30,7 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [AuthGuard],
+    canActivateChild: [sopScopeGuard],
     children: [
       {
         path: 'dash',
@@ -416,60 +417,66 @@ export const routes: Routes = [
       {
         path: 'clinica',
         loadComponent: () => import('./shared/module-shell/module-shell.component').then(c => c.ModuleShellComponent),
-        canActivate: [roleGuard(['admin', 'medico'])],
+        canActivate: [roleGuard(['admin', 'medico', 'medic', 'sop'])],
         data: { module: MEDICA_NAV },
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'pacientes-activos' },
           {
             path: 'pacientes-activos',
-            loadComponent: () => import('./medica/pacienteActivos/pacienteActivos.component').then(c => c.PacienteActivosComponent)
+            loadComponent: () => import('./medica/pacienteActivos/pacienteActivos.component').then(c => c.PacienteActivosComponent),
+            canActivate: [roleGuard(['admin', 'medico', 'medic', 'sop'])]
           },
           {
             path: 'notas-medicas',
-            loadComponent: () => import('./medica/notaMedica/notaMedica.component').then(c => c.NotaMedicaComponent)
+            loadComponent: () => import('./medica/notaMedica/notaMedica.component').then(c => c.NotaMedicaComponent),
+            canActivate: [roleGuard(['admin', 'medico', 'medic'])]
           },
           {
             path: 'notas-medicas/:consultaId',
-            loadComponent: () => import('./medica/notaMedica/notaMedica.component').then(c => c.NotaMedicaComponent)
+            loadComponent: () => import('./medica/notaMedica/notaMedica.component').then(c => c.NotaMedicaComponent),
+            canActivate: [roleGuard(['admin', 'medico', 'medic'])]
           },
           {
             path: 'historia-clinica',
-            loadComponent: () => import('./medica/historiaClinica/historiaClinica.component').then(c => c.HistoriaClinicaComponent)
+            loadComponent: () => import('./medica/historiaClinica/historiaClinica.component').then(c => c.HistoriaClinicaComponent),
+            canActivate: [roleGuard(['admin', 'medico', 'medic'])]
           },
           {
             path: 'historia-clinica/:id',
-            loadComponent: () => import('./medica/historiaClinica/historiaClinica.component').then(c => c.HistoriaClinicaComponent)
+            loadComponent: () => import('./medica/historiaClinica/historiaClinica.component').then(c => c.HistoriaClinicaComponent),
+            canActivate: [roleGuard(['admin', 'medico', 'medic'])]
           },
           {
             path: 'quirofano',
             loadComponent: () => import('./medica/quirofano/quirofano.component').then(c => c.QuirofanoComponent),
-            canActivate: [roleGuard(['admin', 'medico', 'enfermeria'])]
+            canActivate: [roleGuard(['admin', 'medico', 'medic', 'enfermeria', 'sop'])]
           },
           {
             path: 'quirofano/nueva',
             loadComponent: () => import('./medica/quirofano/quirofano-form/quirofano-form.component').then(c => c.QuirofanoFormComponent),
-            canActivate: [roleGuard(['admin', 'medico', 'enfermeria'])]
+            canActivate: [roleGuard(['admin', 'medico', 'medic', 'enfermeria', 'sop'])]
           },
           {
             path: 'quirofano/editar/:id',
             loadComponent: () => import('./medica/quirofano/quirofano-form/quirofano-form.component').then(c => c.QuirofanoFormComponent),
-            canActivate: [roleGuard(['admin', 'medico', 'enfermeria'])]
+            canActivate: [roleGuard(['admin', 'medico', 'medic', 'enfermeria', 'sop'])]
           },
           {
             path: 'quirofano-resumen',
             loadComponent: () => import('./medica/quirofano/quirofano-resumen/quirofano-resumen.component').then(c => c.QuirofanoResumenComponent),
-            canActivate: [roleGuard(['admin', 'medico', 'enfermeria', 'paramedic'])]
+            canActivate: [roleGuard(['admin', 'medico', 'medic', 'enfermeria', 'paramedic', 'sop'])]
           },
           {
             path: 'reagendar/cita/:citaId',
-            loadComponent: () => import('./registros/citas/agendar/agendar.component').then(c => c.AgendarComponent)
+            loadComponent: () => import('./registros/citas/agendar/agendar.component').then(c => c.AgendarComponent),
+            canActivate: [roleGuard(['admin', 'medico', 'medic'])]
           },
         ]
       },
       {
         path: 'pacientesActivos',
         loadComponent: () => import('./medica/pacienteActivos/pacienteActivos.component').then(c => c.PacienteActivosComponent),
-        canActivate: [roleGuard(['admin', 'medico'])]
+        canActivate: [roleGuard(['admin', 'medico', 'medic'])]
       },
       {
         path: 'pacientesAtendidos',

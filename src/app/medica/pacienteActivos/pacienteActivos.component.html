@@ -56,10 +56,12 @@
               <span class="pa-card__estado">{{ ultimoEstado(c) || 'activo' }}</span>
             </div>
           </div>
-          <div class="pa-card__actions">
-            <button class="pa-btn pa-btn--primary" (click)="nota(c)">🩺 Nota</button>
-            <button class="pa-btn pa-btn--ghost" (click)="historia(c)">📋 Historia</button>
-          </div>
+          @if (!esSop) {
+            <div class="pa-card__actions">
+              <button class="pa-btn pa-btn--primary" (click)="nota(c)">🩺 Nota</button>
+              <button class="pa-btn pa-btn--ghost" (click)="historia(c)">📋 Historia</button>
+            </div>
+          }
         </li>
       }
     </ul>
