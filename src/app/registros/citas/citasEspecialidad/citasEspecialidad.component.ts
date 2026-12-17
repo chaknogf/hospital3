@@ -42,8 +42,10 @@ export class CitasEspecialidadComponent implements OnInit, OnDestroy {
   // Si no se pasa nada, muestra todas las especialidades
   readonly especialidad = input<string>('');
 
+  /** Fecha local en ISO: `toISOString()` usa UTC y desplaza el día en GMT-6. */
   private hoy(): string {
-    return new Date().toISOString().split('T')[0];
+    const hoy = new Date();
+    return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
   }
 
   // ======= ESTADO =======
@@ -213,8 +215,15 @@ export class CitasEspecialidadComponent implements OnInit, OnDestroy {
     this.location.back();
   }
 
+  /** Imprime el mismo filtro que el usuario ve en pantalla. */
   imprimirCitas(): void {
-    this.router.navigate(['/imprimirCitas']);
+    this.router.navigate(['/clinica/imprimirCitas'], {
+      queryParams: {
+        fecha_cita: this.filtros.fecha_cita || undefined,
+        especialidad: this.filtros.especialidad || undefined,
+        expediente: this.filtros.expediente || undefined,
+      },
+    });
   }
 
   // ======= GETTER útil para el template =======

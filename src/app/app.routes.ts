@@ -175,6 +175,11 @@ export const routes: Routes = [
             loadComponent: () => import('./registros/citas/citados/citados.component').then(c => c.CitadosComponent)
           },
           {
+            path: 'imprimirCitas',
+            loadComponent: () => import('./registros/citas/imprimirCitas/imprimirCitas.component').then(c => c.ImprimirCitasComponent),
+            canActivate: [roleGuard(['admin', 'registro', 'std'])]
+          },
+          {
             path: 'nacimientos',
             loadComponent: () => import('./registros/nacimientos/listarConstancias/listarConstancias.component').then(c => c.ListarConstanciasComponent)
           },

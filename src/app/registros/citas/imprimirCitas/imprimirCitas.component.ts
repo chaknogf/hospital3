@@ -42,8 +42,10 @@ export class ImprimirCitasComponent implements OnInit, OnDestroy {
     limit: 500,
   };
 
+  /** Fecha local en ISO: `toISOString()` usa UTC y desplaza el día en GMT-6. */
   private hoy(): string {
-    return new Date().toISOString().split('T')[0];
+    const hoy = new Date();
+    return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
   }
 
   get fechaImpresion(): string {
@@ -68,6 +70,7 @@ export class ImprimirCitasComponent implements OnInit, OnDestroy {
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((params) => {
       if (params['especialidad']) this.filtros.especialidad = params['especialidad'];
       if (params['fecha_cita']) this.filtros.fecha_cita = params['fecha_cita'];
+      if (params['expediente']) this.filtros.expediente = params['expediente'];
       this.cargarCitas();
       this.cdr.markForCheck();
     });

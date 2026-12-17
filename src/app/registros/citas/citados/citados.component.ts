@@ -37,9 +37,10 @@ export class CitadosComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
+  /** Fecha local en ISO: `toISOString()` usa UTC y desplaza el día en GMT-6. */
   private hoy(): string {
     const hoy = new Date();
-    return hoy.toISOString().split('T')[0];
+    return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
   }
 
 
@@ -204,8 +205,15 @@ export class CitadosComponent implements OnInit, OnDestroy {
     this.location.back();
   }
 
+  /** Imprime el mismo filtro que el usuario ve en pantalla. */
   imprimirCitas(): void {
-    this.router.navigate(['/imprimirCitas']);
+    this.router.navigate(['/registros/imprimirCitas'], {
+      queryParams: {
+        fecha_cita: this.filtros.fecha_cita || undefined,
+        especialidad: this.filtros.especialidad || undefined,
+        expediente: this.filtros.expediente || undefined,
+      },
+    });
   }
 
   // ======= PAGINADOR =======
