@@ -27,6 +27,35 @@
           <i class="bi bi-circle-half"></i>
           <span class="theme-label">{{ themeLabel() }}</span>
         </button>
+        <button
+          class="btn btn-sm btn-outline cache-maintenance-button"
+          type="button"
+          (click)="limpiarCache()"
+          [disabled]="maintenance.running()"
+          [attr.aria-busy]="maintenance.running()"
+          aria-label="Limpiar caché y buscar actualizaciones"
+          title="Limpiar caché y buscar actualizaciones"
+        >
+          <svg
+            class="cache-maintenance-icon"
+            [class.spinning]="maintenance.running()"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <ellipse cx="9.5" cy="5.5" rx="5.5" ry="2.25" />
+            <path d="M4 5.5v7c0 1.24 2.46 2.25 5.5 2.25 1 0 1.95-.1 2.75-.3" />
+            <path d="M4 9c0 1.24 2.46 2.25 5.5 2.25" />
+            <path d="M15.5 8.2a5.8 5.8 0 1 1-2.2 9.5" />
+            <path d="M15.5 5.2v3.2h-3.2" />
+          </svg>
+        </button>
         <button class="btn btn-sm btn-outline" (click)="logout()">
           <i class="bi bi-box-arrow-right"></i> Salir
         </button>
@@ -59,6 +88,25 @@
             <span>Tema: {{ themeLabel() }}</span>
           </button>
 
+          <button
+            class="mobile-dropdown-item"
+            type="button"
+            role="menuitem"
+            (click)="limpiarCache()"
+            [disabled]="maintenance.running()"
+          >
+            <svg class="cache-maintenance-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <ellipse cx="9.5" cy="5.5" rx="5.5" ry="2.25" />
+              <path d="M4 5.5v7c0 1.24 2.46 2.25 5.5 2.25 1 0 1.95-.1 2.75-.3" />
+              <path d="M4 9c0 1.24 2.46 2.25 5.5 2.25" />
+              <path d="M15.5 8.2a5.8 5.8 0 1 1-2.2 9.5" />
+              <path d="M15.5 5.2v3.2h-3.2" />
+            </svg>
+            <span>Limpiar caché y buscar actualización</span>
+          </button>
+
           <button class="mobile-dropdown-item danger" type="button" role="menuitem" (click)="logout()">
             <i class="bi bi-box-arrow-right"></i>
             <span>Salir</span>
@@ -68,4 +116,10 @@
     </div>
 
   </div>
+  @if (maintenance.mensaje()) {
+    <div class="maintenance-feedback" role="status" aria-live="polite">
+      <span>{{ maintenance.mensaje() }}</span>
+      <button type="button" (click)="maintenance.descartarMensaje()" aria-label="Cerrar mensaje">&times;</button>
+    </div>
+  }
 </nav>

@@ -118,6 +118,72 @@
   text-transform: capitalize;
 }
 
+.cache-maintenance-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  min-height: 2.1rem;
+  padding: .3rem .5rem;
+}
+
+.cache-maintenance-icon {
+  display: block;
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: 0 0 auto;
+}
+
+.cache-maintenance-button:focus-visible,
+.mobile-dropdown-item:focus-visible {
+  outline: 3px solid var(--theme-focus-ring);
+  outline-offset: 2px;
+}
+
+.cache-maintenance-button:disabled,
+.mobile-dropdown-item:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.cache-maintenance-icon.spinning {
+  animation: cache-maintenance-spin .9s linear infinite;
+}
+
+@keyframes cache-maintenance-spin {
+  to { transform: rotate(360deg); }
+}
+
+.maintenance-feedback {
+  position: absolute;
+  inset-block-start: calc(100% + .35rem);
+  inset-inline-end: 1rem;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: max-content;
+  max-width: min(28rem, calc(100vw - 2rem));
+  padding: .65rem .8rem;
+  border: 1px solid var(--theme-border-strong);
+  border-radius: .55rem;
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+  font-size: .85rem;
+}
+
+.maintenance-feedback button {
+  flex: 0 0 auto;
+  border: 0;
+  padding: 0 .15rem;
+  background: transparent;
+  color: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
 /* Botón salir */
 .btn-outline-danger {
   display:flex;
@@ -400,6 +466,11 @@
   font-size: 1.1rem;
 }
 
+.mobile-dropdown-item > .cache-maintenance-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
 .mobile-dropdown-item:hover,
 .mobile-dropdown-item:focus-visible {
   background: var(--theme-surface);
@@ -414,5 +485,31 @@
 .mobile-dropdown-item.danger:focus-visible {
   background: var(--theme-danger);
   color: var(--theme-text-on-primary);
+}
+
+@media (max-width: 576px) {
+  .maintenance-feedback {
+    inset-inline: .5rem;
+    width: auto;
+    max-width: none;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cache-maintenance-icon.spinning {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .maintenance-feedback {
+    border: 1px solid CanvasText;
+  }
+
+  .cache-maintenance-button:focus-visible,
+  .mobile-dropdown-item:focus-visible {
+    outline-color: Highlight;
+  }
 }
 

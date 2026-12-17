@@ -1,7 +1,9 @@
 @if (showUpdate) {
   <div class="update-banner">
-    <span>Nueva version disponible</span>
-    <button class="btn-update" (click)="actualizar()">Actualizar</button>
-    <button class="btn-dismiss" (click)="showUpdate = false">&times;</button>
+    <span>Nueva versión disponible</span>
+    <button class="btn-update" (click)="actualizar()" [disabled]="updating">
+      {{ updating ? 'Aplicando…' : 'Actualizar' }}
+    </button>
+    <button class="btn-dismiss" (click)="showUpdate = false" aria-label="Cerrar aviso">&times;</button>
   </div>
 }

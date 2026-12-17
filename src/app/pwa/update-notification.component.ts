@@ -14,8 +14,11 @@ import { filter } from 'rxjs/operators';
 /** Avisa cuando hay una versión nueva lista y la activa recargando la aplicación. */
 export class UpdateNotificationComponent implements OnInit {
   showUpdate = false;
+  updating = false;
 
-  constructor(private swUpdate: SwUpdate) {}
+  constructor(
+    private readonly swUpdate: SwUpdate
+  ) {}
 
   ngOnInit() {
     if (this.swUpdate.isEnabled) {
@@ -28,8 +31,17 @@ export class UpdateNotificationComponent implements OnInit {
     }
   }
 
-  actualizar() {
-    this.showUpdate = false;
-    window.location.reload();
+  async actualizar(): Promise<void> {
+    if (!this.swUpdate.isEnabled || this.updating) return;
+
+    this.updating = true;
+    try {
+      await this.swUpdate.activateUpdate();
+      window.location.reload();
+    } catch (error) {
+      console.error('No se pudo aplicar la actualización:', error);
+      this.updating = false;
+    }
   }
+
 }

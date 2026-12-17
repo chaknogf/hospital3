@@ -3,6 +3,7 @@ import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy, Signal
 import { Router } from '@angular/router';
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { ThemeService, ThemeName } from '../../service/theme.service';
+import { CacheMaintenanceService } from '../../service/cache-maintenance.service';
 
 
 @Component({
@@ -38,7 +39,8 @@ export class NavbarComponent {
   constructor(
     private router: Router,
     private sanitizer: DomSanitizer,
-    private themeService: ThemeService
+    private themeService: ThemeService,
+    readonly maintenance: CacheMaintenanceService
   ) {
     this.logoicon = this.sanitizarSvg(logoicon);
     this.logoicon2 = this.sanitizarSvg(logoicon2);
@@ -47,6 +49,20 @@ export class NavbarComponent {
 
   toggleTheme() {
     this.themeService.toggleTheme();
+  }
+
+  async limpiarCache(): Promise<void> {
+    if (this.maintenance.running()) return;
+
+    const confirmado = window.confirm(
+      'Se limpiará la caché temporal de la aplicación y se buscarán actualizaciones. ' +
+      'Los pacientes y consultas guardados para uso offline, la sesión y los cambios pendientes no se eliminarán. ' +
+      'Si hay una actualización, la página se recargará.'
+    );
+    if (!confirmado) return;
+
+    this.cerrarMenuMovil();
+    await this.maintenance.limpiarYActualizar();
   }
 
   themeLabel(): string {

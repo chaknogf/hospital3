@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { SwUpdate } from '@angular/service-worker';
+import { CacheMaintenanceService } from './service/cache-maintenance.service';
 
 import { AppComponent } from './app.component';
 
@@ -16,6 +17,15 @@ describe('AppComponent', () => {
         provideRouter([]),
         provideHttpClient(),
         { provide: SwUpdate, useValue: { isEnabled: false } },
+        {
+          provide: CacheMaintenanceService,
+          useValue: {
+            running: () => false,
+            mensaje: () => '',
+            limpiarYActualizar: jasmine.createSpy().and.resolveTo('done'),
+            descartarMensaje: jasmine.createSpy()
+          }
+        },
       ]
     })
     .compileComponents();

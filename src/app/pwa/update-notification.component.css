@@ -34,3 +34,23 @@
   padding: 0 4px;
   line-height: 1;
 }
+
+.btn-update:focus-visible,
+.btn-dismiss:focus-visible {
+  outline: 3px solid #ffbf47;
+  outline-offset: 2px;
+}
+
+.btn-update:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+@media (max-width: 520px) {
+  .update-banner {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    justify-content: space-between;
+  }
+}
