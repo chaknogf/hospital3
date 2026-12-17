@@ -24,7 +24,13 @@
 
   <!-- Búsqueda rápida -->
   <div class="pa-search">
-    <input type="search" [(ngModel)]="busqueda" (ngModelChange)="alBuscar()" placeholder="Buscar por nombre o expediente…" />
+    <input
+      type="search"
+      aria-label="Buscar por nombre o expediente"
+      [(ngModel)]="busqueda"
+      (ngModelChange)="alBuscar()"
+      placeholder="Buscar por nombre o expediente…"
+    />
   </div>
 
   @if (error()) {
@@ -56,12 +62,27 @@
               <span class="pa-card__estado">{{ ultimoEstado(c) || 'activo' }}</span>
             </div>
           </div>
-          @if (!esSop) {
-            <div class="pa-card__actions">
-              <button class="pa-btn pa-btn--primary" (click)="nota(c)">🩺 Nota</button>
-              <button class="pa-btn pa-btn--ghost" (click)="historia(c)">📋 Historia</button>
-            </div>
-          }
+          <div class="pa-card__actions">
+            <button class="pa-btn pa-btn--ghost" (click)="verDetalle(c)">
+              <span aria-hidden="true">👤</span> Detalle
+            </button>
+            <button
+              class="pa-btn pa-btn--success"
+              (click)="intervenir(c)"
+              [disabled]="!puedeIntervenir(c)"
+              [title]="motivoNoIntervenir(c)"
+            >
+              <span aria-hidden="true">🏥</span> Intervenir
+            </button>
+            @if (!esSop) {
+              <button class="pa-btn pa-btn--primary" (click)="nota(c)">
+                <span aria-hidden="true">🩺</span> Nota
+              </button>
+              <button class="pa-btn pa-btn--ghost" (click)="historia(c)">
+                <span aria-hidden="true">📋</span> Historia
+              </button>
+            }
+          </div>
         </li>
       }
     </ul>
@@ -89,4 +110,78 @@
       <p class="pa-pager__info">Mostrando {{ desde }}–{{ hasta }} de {{ visibles.length }}</p>
     }
   }
+
+  <!-- Modal nativo: el navegador gestiona foco, inert y cierre con Esc. -->
+  <dialog
+    #detalleDialog
+    class="pa-dialog"
+    aria-labelledby="pa-detalle-titulo"
+    closedby="any"
+    (close)="alCerrarDetalle()"
+  >
+    <div class="pa-dialog__head">
+      <div>
+        <span class="pa-eyebrow">Resumen del paciente</span>
+        <h1 id="pa-detalle-titulo">{{ detalle()?.nombre || 'Detalle del paciente' }}</h1>
+      </div>
+      <button
+        type="button"
+        class="pa-dialog__close"
+        autofocus
+        aria-label="Cerrar detalle"
+        (click)="cerrarDetalle()"
+      >×</button>
+    </div>
+
+    @if (detalleError()) {
+      <div class="pa-alert pa-alert--error" role="alert">{{ detalleError() }}</div>
+    }
+    @if (detalleCargando()) {
+      <div class="pa-state">Cargando consultas…</div>
+    }
+
+    @if (detalle(); as d) {
+      <dl class="pa-detalle__datos">
+        <div><dt>Expediente</dt><dd>{{ d.expediente || '—' }}</dd></div>
+        <div><dt>Documento</dt><dd>{{ d.documento || '—' }}</dd></div>
+        <div><dt>CUI / Pasaporte</dt><dd>{{ d.cui || d.pasaporte || '—' }}</dd></div>
+        <div><dt>Sexo</dt><dd>{{ d.sexo || '—' }}</dd></div>
+        <div><dt>Nacimiento</dt><dd>{{ d.fechaNacimiento | date: 'dd/MM/yyyy' }}</dd></div>
+        <div><dt>Estado</dt><dd>{{ d.estado || '—' }}</dd></div>
+      </dl>
+
+      <div class="pa-detalle__subhead">
+        <h2>Consultas <span>{{ d.totalConsultas || d.consultas.length }}</span></h2>
+        <span>{{ d.totalNotas }} notas registradas</span>
+      </div>
+
+      @if (!d.consultas.length && !detalleCargando()) {
+        <p class="pa-state">Este paciente no tiene consultas registradas.</p>
+      } @else {
+        <ul class="pa-detalle__consultas">
+          @for (ch of d.consultas; track ch.id) {
+            <li>
+              <div class="pa-detalle__consulta-head">
+                <strong>#{{ ch.id }} · {{ ch.especialidad | datosExtra: 'especialidad' }}</strong>
+                <span>{{ ch.fecha | date: 'dd/MM/yyyy' }} {{ ch.hora }}</span>
+              </div>
+              <div class="pa-card__meta">
+                @if (ch.servicio) { <span>{{ ch.servicio | datosExtra: 'servicio' }}</span> }
+                @if (ch.estado) { <span class="pa-card__estado">{{ ch.estado }}</span> }
+                @if (ch.documento) { <span>Doc. {{ ch.documento }}</span> }
+              </div>
+              <p class="pa-detalle__nota" [title]="ch.nota">
+                <span class="pa-detalle__nota-label">Nota:</span>
+                {{ ch.nota || 'Sin nota clínica registrada.' }}
+              </p>
+            </li>
+          }
+        </ul>
+      }
+    }
+
+    <div class="pa-dialog__foot">
+      <button type="button" class="pa-btn pa-btn--ghost" (click)="cerrarDetalle()">Cerrar</button>
+    </div>
+  </dialog>
 </div>

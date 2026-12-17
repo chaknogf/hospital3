@@ -5,8 +5,9 @@ import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy, ChangeDe
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { catchError, finalize, takeUntil } from 'rxjs/operators';
 
+import { PacienteResumen } from '../../interface/interfaces';
 import { ConsultaOut } from '../../interface/consultas';
 import { Especialidad, IntervencionQuirurgica } from '../../interface/quirofano.interface';
 import { ConsultaService } from '../../registros/consultas/consultas.service';
@@ -49,6 +50,7 @@ export class QuirofanoComponent implements OnInit, OnDestroy {
   // ── Expediente → crear intervención ──
   filtroExpediente = '';
   buscandoExpediente = false;
+  resultadosExpediente: PacienteResumen[] = [];
 
   // ── Hospitalización ──
   consultas: ConsultaOut[] = [];
@@ -93,14 +95,26 @@ export class QuirofanoComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.cargarEspecialidadesFiltro();
+    const fechas = this.fechasPorDefecto();
+    this.filtroInt.fecha_desde = fechas.desde;
+    this.filtroInt.fecha_hasta = fechas.hasta;
+    this.cargarHospitalizacion();
+    this.cargarIntervenciones();
+  }
+
+  /** Fecha local en ISO: `toISOString()` usa UTC y se adelanta un día en GMT-6. */
+  private fechaLocalIso(d: Date): string {
+    const anio = d.getFullYear();
+    const mes = String(d.getMonth() + 1).padStart(2, '0');
+    const dia = String(d.getDate()).padStart(2, '0');
+    return `${anio}-${mes}-${dia}`;
+  }
+
+  private fechasPorDefecto(): { desde: string; hasta: string } {
     const hoy = new Date();
     const ayer = new Date(hoy);
     ayer.setDate(hoy.getDate() - 1);
-    const toIso = (d: Date) => d.toISOString().split('T')[0];
-    this.filtroInt.fecha_desde = toIso(ayer);
-    this.filtroInt.fecha_hasta = toIso(hoy);
-    this.cargarHospitalizacion();
-    this.cargarIntervenciones();
+    return { desde: this.fechaLocalIso(ayer), hasta: this.fechaLocalIso(hoy) };
   }
 
   cargarEspecialidadesFiltro(): void {
@@ -145,6 +159,8 @@ export class QuirofanoComponent implements OnInit, OnDestroy {
     if (this.filtroInt.expediente) params.expediente = this.filtroInt.expediente;
     if (this.filtroInt.documento) params.documento = this.filtroInt.documento;
     if (this.filtroInt.nombre) params.q = this.filtroInt.nombre;
+    if (this.filtroInt.fecha_desde) params.fecha_desde = this.filtroInt.fecha_desde;
+    if (this.filtroInt.fecha_hasta) params.fecha_hasta = this.filtroInt.fecha_hasta;
     if (this.especialidadFiltroSeleccionada) {
       const esp = this.especialidadesFiltro.find(e => e.id === this.especialidadFiltroSeleccionada);
       if (esp?.nombre) params.especialidad = esp.nombre;
@@ -266,11 +282,9 @@ export class QuirofanoComponent implements OnInit, OnDestroy {
 
   limpiarFiltros(): void {
     this.filtroExpediente = '';
-    const hoy = new Date();
-    const ayer = new Date(hoy);
-    ayer.setDate(hoy.getDate() - 1);
-    const toIso = (d: Date) => d.toISOString().split('T')[0];
-    this.filtroInt = { expediente: '', documento: '', nombre: '', especialidad: '', especialidad_id: null, fecha_desde: toIso(ayer), fecha_hasta: toIso(hoy) };
+    this.resultadosExpediente = [];
+    const fechas = this.fechasPorDefecto();
+    this.filtroInt = { expediente: '', documento: '', nombre: '', especialidad: '', especialidad_id: null, fecha_desde: fechas.desde, fecha_hasta: fechas.hasta };
     this.especialidadFiltroSeleccionada = null;
     this.intPagina = 1;
     this.consultasPagina = 1;
@@ -280,7 +294,13 @@ export class QuirofanoComponent implements OnInit, OnDestroy {
 
   buscarIntervenciones(): void {
     this.intPagina = 1;
+    this.consultasPagina = 1;
     this.cargarIntervenciones();
+    this.cargarHospitalizacion();
+  }
+
+  limpiarResultadosBusqueda(): void {
+    this.resultadosExpediente = [];
   }
 
   // ══════════════════════════════════════════════════════════
@@ -350,19 +370,48 @@ export class QuirofanoComponent implements OnInit, OnDestroy {
   }
 
   buscarExpedienteParaIntervencion(): void {
-    const expediente = this.filtroExpediente.trim();
-    if (!expediente) return;
+    const texto = this.filtroExpediente.trim();
+    if (!texto || this.buscandoExpediente) return;
+
     this.buscandoExpediente = true;
-    this.pacientesApi.pacienteExpediente(expediente).pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => {
+    this.resultadosExpediente = [];
+
+    // Atajo: si es un expediente exacto, abrir directamente el formulario.
+    // Si no, buscar por expediente parcial, nombre, CUI o pasaporte.
+    this.pacientesApi.pacienteExpediente(texto).pipe(
+      catchError(() => this.pacientesApi.buscarPaciente({ q: texto, limit: 10 })),
+      takeUntil(this.destroy$),
+      finalize(() => {
         this.buscandoExpediente = false;
-        this.router.navigate([`${this.getBasePath()}/quirofano/nueva`], { queryParams: { expediente } });
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: (res: any) => {
+        if (!res || !Array.isArray(res.pacientes)) {
+          this.irANuevaIntervencion(texto);
+          return;
+        }
+        const encontrados = (res.pacientes as PacienteResumen[]).filter(p => !!p.expediente);
+        if (encontrados.length === 1) {
+          this.irANuevaIntervencion(encontrados[0].expediente!);
+        } else if (encontrados.length > 1) {
+          this.resultadosExpediente = encontrados.slice(0, 10);
+        } else {
+          alert('No se encontró ningún paciente con ese expediente, nombre o documento');
+        }
       },
-      error: () => {
-        this.buscandoExpediente = false;
-        alert('No se encontró un paciente con ese expediente');
-      }
+      error: () => alert('No se pudo buscar el paciente. Intente nuevamente.')
     });
+  }
+
+  seleccionarPacienteIntervencion(p: PacienteResumen): void {
+    if (!p.expediente) return;
+    this.resultadosExpediente = [];
+    this.irANuevaIntervencion(p.expediente);
+  }
+
+  private irANuevaIntervencion(expediente: string): void {
+    this.router.navigate([`${this.getBasePath()}/quirofano/nueva`], { queryParams: { expediente } });
   }
 
   irAPaciente(c: ConsultaOut): void {

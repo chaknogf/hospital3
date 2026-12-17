@@ -86,7 +86,7 @@
 .pa-card__meta { display: flex; flex-wrap: wrap; gap: 0.15rem 0.6rem; margin: 0.15rem 0; color: var(--theme-text-muted); font: 500 var(--theme-font-size-xs)/1.4 var(--theme-font-mono); }
 .pa-card__estado { display: inline-block; padding: 0.05rem 0.45rem; border-radius: var(--theme-radius-pill); background: var(--theme-success-dim); color: var(--theme-success); font-size: var(--theme-font-size-xs); font-weight: 700; text-transform: uppercase; }
 
-.pa-card__actions { display: flex; gap: 0.5rem; }
+.pa-card__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .pa-btn {
   flex: 1;
   display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
@@ -97,7 +97,10 @@
   transition: background var(--theme-transition-fast), border-color var(--theme-transition-fast), transform var(--theme-transition-fast);
 }
 .pa-btn:active { transform: scale(0.97); }
+.pa-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .pa-btn--primary { background: var(--theme-gradient-primary); color: var(--theme-text-on-primary); }
+.pa-btn--success { background: var(--theme-success-dim); border-color: var(--theme-success); color: var(--theme-success); }
+.pa-btn--success:hover { background: var(--theme-success); color: var(--theme-text-on-primary); }
 .pa-btn--ghost { border-color: var(--theme-border); background: transparent; color: var(--theme-text-muted); }
 .pa-btn--ghost:hover { border-color: var(--theme-primary); color: var(--theme-primary); }
 
@@ -137,3 +140,101 @@
 .pa-page-btn.is-active { border-color: var(--theme-primary); background: var(--theme-primary-dim); color: var(--theme-primary); }
 .pa-page-dots { padding: 0 0.2rem; color: var(--theme-text-faint); }
 .pa-pager__info { margin: 0.5rem 0 0; text-align: center; color: var(--theme-text-muted); font-size: var(--theme-font-size-xs); }
+
+.pa-btn:focus-visible,
+.pa-tab:focus-visible,
+.pa-page-btn:focus-visible,
+.pa-dialog__close:focus-visible {
+  outline: 3px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+
+/* ── Modal de detalle (dialog nativo) ── */
+.pa-dialog {
+  width: min(42rem, calc(100vw - 2rem));
+  max-height: min(85vh, 48rem);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--theme-border);
+  border-radius: var(--theme-radius-lg);
+  background: var(--theme-gradient-surface);
+  color: var(--theme-text);
+  box-shadow: var(--theme-shadow-lg);
+}
+.pa-dialog[open] { display: flex; flex-direction: column; }
+.pa-dialog:modal { overscroll-behavior: contain; }
+.pa-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(8, 12, 24, 0.55);
+}
+.pa-dialog__head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--theme-border);
+  background: var(--theme-surface);
+}
+.pa-dialog__head h1 { margin: 0.25rem 0 0; font-size: 1.2rem; font-weight: 800; }
+.pa-dialog__close {
+  display: grid; place-items: center;
+  width: 2.4rem; height: 2.4rem; flex: 0 0 auto;
+  border: 1px solid var(--theme-border); border-radius: var(--theme-radius-md);
+  background: transparent; color: var(--theme-text-muted);
+  font-size: 1.4rem; line-height: 1; cursor: pointer;
+}
+.pa-dialog__close:hover { border-color: var(--theme-primary); color: var(--theme-primary); }
+
+.pa-detalle__datos {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0; padding: 1rem;
+  border-bottom: 1px solid var(--theme-border);
+}
+.pa-detalle__datos div { min-width: 0; }
+.pa-detalle__datos dt {
+  color: var(--theme-text-muted);
+  font: 700 var(--theme-font-size-xs)/1.2 var(--theme-font-mono);
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.pa-detalle__datos dd { margin: 0.2rem 0 0; font-size: var(--theme-font-size-sm); overflow-wrap: anywhere; }
+
+.pa-detalle__subhead {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  padding: 0.9rem 1rem 0.4rem;
+  color: var(--theme-text-muted);
+  font-size: var(--theme-font-size-xs);
+}
+.pa-detalle__subhead h2 { margin: 0; color: var(--theme-text); font-size: var(--theme-font-size-md); }
+.pa-detalle__subhead h2 span { color: var(--theme-primary); }
+
+.pa-detalle__consultas {
+  list-style: none; margin: 0; padding: 0 1rem 1rem;
+  display: grid; gap: 0.6rem;
+}
+.pa-detalle__consultas li {
+  padding: 0.7rem;
+  border: 1px solid var(--theme-border); border-radius: var(--theme-radius-md);
+  background: var(--theme-surface);
+}
+.pa-detalle__consulta-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 0.75rem;
+  font-size: var(--theme-font-size-sm);
+}
+.pa-detalle__consulta-head span { color: var(--theme-text-muted); font-family: var(--theme-font-mono); font-size: var(--theme-font-size-xs); }
+.pa-detalle__nota {
+  margin: 0.4rem 0 0;
+  color: var(--theme-text-muted);
+  font-size: var(--theme-font-size-xs); line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pa-detalle__nota-label { color: var(--theme-text); font-weight: 700; }
+
+.pa-dialog__foot {
+  position: sticky; bottom: 0;
+  display: flex; justify-content: flex-end;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--theme-border);
+  background: var(--theme-surface);
+}
+.pa-dialog__foot .pa-btn { flex: 0 0 auto; min-width: 7rem; }

@@ -22,6 +22,7 @@
             [(ngModel)]="filtroExpediente"
             name="expediente"
             placeholder="Buscar expediente para intervenir"
+            (input)="limpiarResultadosBusqueda()"
           />
         </fieldset>
         <div class="d-flex gap-1 flex-wrap align-items-end">
@@ -36,6 +37,16 @@
           </button>
         </div>
       </div>
+      @if (resultadosExpediente.length) {
+        <div class="resultados-expediente">
+          <small class="label-filtros">Seleccione el paciente</small>
+          @for (p of resultadosExpediente; track p.id) {
+            <button type="button" class="btn-sm" (click)="seleccionarPacienteIntervencion(p)">
+              {{ p.nombre_completo || "Sin nombre" }} — {{ p.expediente }}
+            </button>
+          }
+        </div>
+      }
       <fieldset class="fieldset-filtros">
         <label class="label-filtros">Expediente</label>
         <input
