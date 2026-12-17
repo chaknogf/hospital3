@@ -131,6 +131,77 @@ describe('PacienteActivosComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Dolor abdominal');
   });
 
+  it('muestra detalles quirúrgicos solo para consultas con estado quirofano', () => {
+    cicloService.getHistoriaClinica.and.returnValue(of({
+      paciente_id: 1001,
+      paciente_nombre: 'Ana Lopez',
+      paciente_expediente: 'EXP-1',
+      total_consultas: 2,
+      total_ciclos: 2,
+      consultas: [
+        {
+          consulta: {
+            id: 77,
+            fecha_consulta: '2026-12-10',
+            hora_consulta: '08:30',
+            especialidad: 'CIRU',
+            ultimo_estado: 'quirofano',
+          },
+          ciclos: [{
+            id: 5,
+            numero: 1,
+            registro: '2026-12-10 08:40:00',
+            usuario: 'medico',
+            quirofano: {
+              fecha: '2026-12-10',
+              procedimiento_principal_catalogo_nombre: 'Colecistectomía laparoscópica',
+              area_cuerpo_intervenida_nombre: 'Abdomen',
+              estado_cirugia_nombre: 'Realizada',
+              quirofano_numero_nombre: 'Quirófano 1',
+              personal_atencion_nombre: 'Dra. López',
+              especialidad_nombre: 'Cirugía general',
+              hora_inicio_anestesia: '08:00',
+              hora_inicio_intervencion: '08:30',
+              hora_finaliza_intervencion: '10:00',
+              hora_finaliza_limpieza_prepara_quirofano: '10:30',
+              datos_extra: { equipo: { instrumentista: 'María Pérez' } },
+            },
+          }],
+          total_ciclos: 1,
+        },
+        {
+          consulta: {
+            id: 76,
+            fecha_consulta: '2026-12-09',
+            hora_consulta: '09:00',
+            especialidad: 'MEDI',
+            ultimo_estado: 'evolucion',
+          },
+          ciclos: [{
+            id: 4,
+            numero: 1,
+            registro: '2026-12-09 09:10:00',
+            usuario: 'medico',
+            quirofano: { procedimiento_principal: 'No mostrar en evolución' },
+          }],
+          total_ciclos: 1,
+        },
+      ],
+    } as any));
+
+    component.verDetalle(component.visibles[0]);
+    fixture.detectChanges();
+
+    const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('dialog.pa-dialog');
+    const detallesQuirofano = dialog.querySelectorAll('.pa-detalle__quirofano');
+
+    expect(detallesQuirofano.length).toBe(1);
+    expect(detallesQuirofano[0].textContent).toContain('Colecistectomía laparoscópica');
+    expect(detallesQuirofano[0].textContent).toContain('Quirófano 1');
+    expect(detallesQuirofano[0].textContent).toContain('María Pérez');
+    expect(dialog.textContent).not.toContain('No mostrar en evolución');
+  });
+
   it('cierra el modal de detalle', () => {
     component.verDetalle(component.visibles[0]);
     fixture.detectChanges();

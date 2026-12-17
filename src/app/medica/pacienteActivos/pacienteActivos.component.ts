@@ -6,7 +6,7 @@ import { forkJoin, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import { ConsultaService } from '../../registros/consultas/consultas.service';
 import { ConsultaListResponse, ConsultaOut } from '../../interface/consultas';
-import { ConsultaHistoria, HistoriaClinicaResponse } from '../../interface/ciclo';
+import { ConsultaHistoria, DatosQuirurgicos, HistoriaClinicaResponse } from '../../interface/ciclo';
 import { DatosExtraPipe } from '../../pipes/datos-extra.pipe';
 import { AuthService } from '../../service/auth.service';
 import { CicloService } from '../ciclo.service';
@@ -24,6 +24,7 @@ interface DetalleConsulta {
   estado?: string;
   documento?: string;
   nota: string;
+  quirofano?: DatosQuirurgicos;
 }
 
 /** Resumen compacto del paciente y su historial para el modal. */
@@ -293,6 +294,7 @@ export class PacienteActivosComponent implements OnInit, OnDestroy {
 
   private detalleConsulta(ch: ConsultaHistoria): DetalleConsulta {
     const ultimaNota = [...ch.ciclos].reverse().find((ciclo) => ciclo.resumen || ciclo.impresion_clinica);
+    const datosQuirofano = [...ch.ciclos].reverse().find((ciclo) => ciclo.quirofano)?.quirofano;
     return {
       id: ch.consulta.id,
       fecha: ch.consulta.fecha_consulta,
@@ -301,7 +303,37 @@ export class PacienteActivosComponent implements OnInit, OnDestroy {
       servicio: ch.consulta.servicio,
       estado: ch.consulta.ultimo_estado,
       nota: ultimaNota?.resumen || ultimaNota?.impresion_clinica || '',
+      quirofano: datosQuirofano,
     };
+  }
+
+  esConsultaQuirofano(consulta: DetalleConsulta): boolean {
+    return consulta.estado?.trim().toLowerCase() === 'quirofano';
+  }
+
+  procedimientosQuirofano(datos: DatosQuirurgicos): string[] {
+    return [
+      datos.procedimiento_principal_catalogo_nombre || datos.procedimiento_principal,
+      datos.procedimiento_2_catalogo_nombre || datos.procedimiento_2,
+      datos.procedimiento_3_catalogo_nombre || datos.procedimiento_3,
+      datos.procedimiento_4_catalogo_nombre || datos.procedimiento_4,
+      datos.procedimiento_5_catalogo_nombre || datos.procedimiento_5,
+    ].filter((valor): valor is string => !!valor?.trim());
+  }
+
+  equipoQuirofano(datos: DatosQuirurgicos): Array<{ rol: string; nombre: string }> {
+    const extra = datos.datos_extra as { equipo?: Record<string, unknown> } | null | undefined;
+    const equipo = extra?.equipo;
+    if (!equipo) return [];
+
+    return [
+      { rol: 'Circulante', nombre: equipo['circulante'] },
+      { rol: 'Instrumentista', nombre: equipo['instrumentista'] },
+      { rol: 'Pediatra', nombre: equipo['pediatra'] },
+      { rol: 'Médico de apoyo', nombre: equipo['medico_apoyo'] },
+    ].filter((miembro): miembro is { rol: string; nombre: string } =>
+      typeof miembro.nombre === 'string' && !!miembro.nombre.trim()
+    );
   }
 
   // ── Paginación (sobre la lista ya filtrada) ──────────────

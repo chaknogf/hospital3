@@ -222,11 +222,61 @@
   font-size: var(--theme-font-size-sm);
 }
 .pa-detalle__consulta-head span { color: var(--theme-text-muted); font-family: var(--theme-font-mono); font-size: var(--theme-font-size-xs); }
+.pa-detalle__quirofano {
+  margin-top: 0.65rem;
+  padding: 0.75rem;
+  border: 1px solid var(--theme-primary);
+  border-inline-start-width: 4px;
+  border-radius: var(--theme-radius-md);
+  background: var(--theme-primary-dim);
+}
+.pa-detalle__quirofano h3 {
+  margin: 0 0 0.6rem;
+  color: var(--theme-primary);
+  font-size: var(--theme-font-size-sm);
+  font-weight: 800;
+}
+.pa-detalle__quirofano-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.6rem 0.85rem;
+  margin: 0;
+}
+.pa-detalle__quirofano-datos .wide { grid-column: 1 / -1; }
+.pa-detalle__quirofano-datos dt {
+  color: var(--theme-text-muted);
+  font: 700 var(--theme-font-size-xs)/1.2 var(--theme-font-mono);
+  text-transform: uppercase;
+}
+.pa-detalle__quirofano-datos dd {
+  margin: 0.2rem 0 0;
+  font-size: var(--theme-font-size-xs);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.pa-detalle__equipo {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.65rem;
+  font-size: var(--theme-font-size-xs);
+  line-height: 1.45;
+}
+.pa-detalle__equipo strong { color: var(--theme-text); }
+.pa-detalle__equipo span { color: var(--theme-text-muted); overflow-wrap: anywhere; }
+.pa-detalle__quirofano-vacio {
+  margin: 0;
+  color: var(--theme-text-muted);
+  font-size: var(--theme-font-size-xs);
+}
 .pa-detalle__nota {
   margin: 0.4rem 0 0;
   color: var(--theme-text-muted);
   font-size: var(--theme-font-size-xs); line-height: 1.5;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pa-detalle__nota--quirofano {
+  display: block;
+  overflow: visible;
 }
 .pa-detalle__nota-label { color: var(--theme-text); font-weight: 700; }
 

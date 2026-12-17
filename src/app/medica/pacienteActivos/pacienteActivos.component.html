@@ -170,7 +170,86 @@
                 @if (ch.estado) { <span class="pa-card__estado">{{ ch.estado }}</span> }
                 @if (ch.documento) { <span>Doc. {{ ch.documento }}</span> }
               </div>
-              <p class="pa-detalle__nota" [title]="ch.nota">
+              @if (esConsultaQuirofano(ch)) {
+                <section class="pa-detalle__quirofano" aria-label="Detalle de intervención quirúrgica">
+                  <h3>Detalle de quirófano</h3>
+                  @if (ch.quirofano; as q) {
+                    <dl class="pa-detalle__quirofano-datos">
+                      <div>
+                        <dt>Fecha de intervención</dt>
+                        <dd>{{ q.fecha ? (q.fecha | date: 'dd/MM/yyyy') : '—' }}</dd>
+                      </div>
+                      <div class="wide">
+                        <dt>Procedimientos</dt>
+                        <dd>{{ procedimientosQuirofano(q).join(' · ') || '—' }}</dd>
+                      </div>
+                      <div>
+                        <dt>Área intervenida</dt>
+                        <dd>{{ q.area_cuerpo_intervenida_nombre || q.area_cuerpo_intervenida || '—' }}</dd>
+                      </div>
+                      <div>
+                        <dt>Estado de cirugía</dt>
+                        <dd>{{ q.estado_cirugia_nombre || '—' }}</dd>
+                      </div>
+                      <div>
+                        <dt>Quirófano</dt>
+                        <dd>{{ q.quirofano_numero_nombre || '—' }}</dd>
+                      </div>
+                      <div>
+                        <dt>Cirujano responsable</dt>
+                        <dd>{{ q.personal_atencion_nombre || '—' }}</dd>
+                      </div>
+                      <div>
+                        <dt>Especialidad</dt>
+                        <dd>{{ q.especialidad_nombre || '—' }}</dd>
+                      </div>
+                      <div>
+                        <dt>Formato · procedencia · rango</dt>
+                        <dd>
+                          {{ q.formato_procedimiento_nombre || '—' }} ·
+                          {{ q.procedencia_procedimiento_nombre || '—' }} ·
+                          {{ q.rango_especialista_nombre || '—' }}
+                        </dd>
+                      </div>
+                      <div class="wide">
+                        <dt>Horario</dt>
+                        <dd>
+                          Anestesia {{ q.hora_inicio_anestesia || '—' }} ·
+                          intervención {{ q.hora_inicio_intervencion || '—' }}–{{ q.hora_finaliza_intervencion || '—' }} ·
+                          limpieza hasta {{ q.hora_finaliza_limpieza_prepara_quirofano || '—' }}
+                        </dd>
+                      </div>
+                      @if (q.observaciones) {
+                        <div class="wide">
+                          <dt>Observaciones quirúrgicas</dt>
+                          <dd>{{ q.observaciones }}</dd>
+                        </div>
+                      }
+                    </dl>
+                    @if (equipoQuirofano(q); as equipo) {
+                      @if (equipo.length) {
+                        <div class="pa-detalle__equipo">
+                          <strong>Equipo quirúrgico</strong>
+                          <span>
+                            @for (miembro of equipo; track miembro.rol) {
+                              {{ miembro.rol }}: {{ miembro.nombre }}{{ !$last ? ' · ' : '' }}
+                            }
+                          </span>
+                        </div>
+                      }
+                    }
+                  } @else {
+                    <p class="pa-detalle__quirofano-vacio">
+                      No hay un registro de intervención asociado a esta consulta.
+                    </p>
+                  }
+                </section>
+              }
+              <p
+                class="pa-detalle__nota"
+                [class.pa-detalle__nota--quirofano]="esConsultaQuirofano(ch)"
+                [title]="ch.nota"
+              >
                 <span class="pa-detalle__nota-label">Nota:</span>
                 {{ ch.nota || 'Sin nota clínica registrada.' }}
               </p>
