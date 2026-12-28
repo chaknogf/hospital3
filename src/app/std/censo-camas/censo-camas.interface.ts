@@ -109,6 +109,19 @@ export interface CensoCamasFiltros {
   limit?: number;
 }
 
+/** Indicadores aditivos desglosados por sexo en un rango. */
+export interface CensoEstadisticaSexo {
+  dco: number;
+  egresos_totales: number;
+  dias_estancia: number;
+  emergencia: number;
+  traslado: number;
+  contraindicados: number;
+  huespedes: number;
+  referido: number;
+  fallecidos: number;
+}
+
 /** Indicadores de ocupación y rotación calculados por servicio en un rango. */
 export interface CensoEstadisticaServicio {
   servicio_id: number;
@@ -127,6 +140,8 @@ export interface CensoEstadisticaServicio {
   huespedes?: number;
   referido?: number;
   fallecidos?: number;
+  masculino?: CensoEstadisticaSexo | null;
+  femenino?: CensoEstadisticaSexo | null;
 }
 
 /** Indicadores agregados de todos los servicios del rango consultado. */
@@ -145,6 +160,8 @@ export interface CensoEstadisticaGlobal {
   huespedes?: number;
   referido?: number;
   fallecidos?: number;
+  masculino?: CensoEstadisticaSexo | null;
+  femenino?: CensoEstadisticaSexo | null;
 }
 
 /** Resultado completo de las estadísticas del censo para un período. */

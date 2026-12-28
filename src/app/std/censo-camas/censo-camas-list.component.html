@@ -277,10 +277,103 @@
         [(ngModel)]="fechaEstadistica"
         (change)="cargarEstadisticasPorFecha()"
       />
+      <button
+        type="button"
+        class="btn-sexo"
+        [class.btn-sexo-active]="desgloseSexo"
+        [attr.aria-pressed]="desgloseSexo"
+        (click)="toggleDesgloseSexo()"
+      >
+        {{ desgloseSexo ? "Ocultar ♂/♀ por sexo" : "Mostrar ♂/♀ por sexo" }}
+      </button>
       <span class="date-hint"
         >El censo refleja cómo amanecieron las camas el día seleccionado</span
       >
     </div>
+    @if (desgloseSexo) {
+      <div class="sexo-legend">
+        ♂ Masculino / ♀ Femenino · se desglosan las métricas aditivas por servicio
+      </div>
+    }
+
+    <!-- Plantilla compartida por las tablas de Día, Mes y Año -->
+    <ng-template #tablaEstadistica let-est let-metricas="metricas">
+      <div class="table-wrap">
+        <table class="stats-table stats-transposed">
+          <thead>
+            <tr>
+              <th class="th-metrica">Métrica</th>
+              @for (s of est.servicios; track s) {
+                <th>{{ s.servicio_nombre }}</th>
+              }
+              <th class="th-global">GLOBAL</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of metricas; track m) {
+              <tr>
+                <td class="td-label">{{ m.label }}</td>
+                @for (s of est.servicios; track s) {
+                  <td>
+                    @if (m.isPct) {
+                      <span
+                        class="badge-pct"
+                        [class.alto]="val(s, m.key) >= 80"
+                        [class.medio]="
+                          val(s, m.key) >= 50 && val(s, m.key) < 80
+                        "
+                        [class.bajo]="val(s, m.key) < 50"
+                      >
+                        {{ val(s, m.key) }}%
+                      </span>
+                    } @else {
+                      {{ val(s, m.key) }}
+                    }
+                  </td>
+                }
+                <td class="td-global">
+                  @if (m.isPct) {
+                    <span
+                      class="badge-pct"
+                      [class.alto]="val(est.global, m.key) >= 80"
+                      [class.medio]="
+                        val(est.global, m.key) >= 50 &&
+                        val(est.global, m.key) < 80
+                      "
+                      [class.bajo]="val(est.global, m.key) < 50"
+                    >
+                      {{ val(est.global, m.key) }}%
+                    </span>
+                  } @else {
+                    {{ val(est.global, m.key) }}
+                  }
+                </td>
+              </tr>
+              @if (desgloseSexo && tieneDesglose(m.key)) {
+                <tr class="sexo-row sexo-masc">
+                  <td class="td-label">↳ ♂ {{ m.label }}</td>
+                  @for (s of est.servicios; track s) {
+                    <td>{{ valSexo(s, "masculino", m.key) }}</td>
+                  }
+                  <td class="td-global">
+                    {{ valSexo(est.global, "masculino", m.key) }}
+                  </td>
+                </tr>
+                <tr class="sexo-row sexo-fem">
+                  <td class="td-label">↳ ♀ {{ m.label }}</td>
+                  @for (s of est.servicios; track s) {
+                    <td>{{ valSexo(s, "femenino", m.key) }}</td>
+                  }
+                  <td class="td-global">
+                    {{ valSexo(est.global, "femenino", m.key) }}
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </ng-template>
 
     @if (cargandoEstadisticas) {
       <div class="state-box spinner"></div>
@@ -296,61 +389,13 @@
           <div class="state-box">Sin datos para la fecha seleccionada.</div>
         }
         @if (estadisticaHoy && estadisticaHoy.servicios.length > 0) {
-          <div class="table-wrap">
-            <table class="stats-table stats-transposed">
-              <thead>
-                <tr>
-                  <th class="th-metrica">Métrica</th>
-                  @for (s of estadisticaHoy.servicios; track s) {
-                    <th>{{ s.servicio_nombre }}</th>
-                  }
-                  <th class="th-global">GLOBAL</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (m of metricas; track m) {
-                  <tr>
-                    <td class="td-label">{{ m.label }}</td>
-                    @for (s of estadisticaHoy.servicios; track s) {
-                      <td>
-                        @if (m.isPct) {
-                          <span
-                            class="badge-pct"
-                            [class.alto]="val(s, m.key) >= 80"
-                            [class.medio]="
-                              val(s, m.key) >= 50 && val(s, m.key) < 80
-                            "
-                            [class.bajo]="val(s, m.key) < 50"
-                          >
-                            {{ val(s, m.key) }}%
-                          </span>
-                        } @else {
-                          {{ val(s, m.key) }}
-                        }
-                      </td>
-                    }
-                    <td class="td-global">
-                      @if (m.isPct) {
-                        <span
-                          class="badge-pct"
-                          [class.alto]="val(estadisticaHoy.global, m.key) >= 80"
-                          [class.medio]="
-                            val(estadisticaHoy.global, m.key) >= 50 &&
-                            val(estadisticaHoy.global, m.key) < 80
-                          "
-                          [class.bajo]="val(estadisticaHoy.global, m.key) < 50"
-                        >
-                          {{ val(estadisticaHoy.global, m.key) }}%
-                        </span>
-                      } @else {
-                        {{ val(estadisticaHoy.global, m.key) }}
-                      }
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <ng-container
+            [ngTemplateOutlet]="tablaEstadistica"
+            [ngTemplateOutletContext]="{
+              $implicit: estadisticaHoy,
+              metricas: metricas
+            }"
+          ></ng-container>
         }
 
         @if (cargandoTablaHospitalizacionDiaria) {
@@ -482,61 +527,13 @@
           <div class="state-box">Sin datos para el mes actual.</div>
         }
         @if (estadisticaMes && estadisticaMes.servicios.length > 0) {
-          <div class="table-wrap">
-            <table class="stats-table stats-transposed">
-              <thead>
-                <tr>
-                  <th class="th-metrica">Métrica</th>
-                  @for (s of estadisticaMes.servicios; track s) {
-                    <th>{{ s.servicio_nombre }}</th>
-                  }
-                  <th class="th-global">GLOBAL</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (m of metricasAcumulado; track m) {
-                  <tr>
-                    <td class="td-label">{{ m.label }}</td>
-                    @for (s of estadisticaMes.servicios; track s) {
-                      <td>
-                        @if (m.isPct) {
-                          <span
-                            class="badge-pct"
-                            [class.alto]="val(s, m.key) >= 80"
-                            [class.medio]="
-                              val(s, m.key) >= 50 && val(s, m.key) < 80
-                            "
-                            [class.bajo]="val(s, m.key) < 50"
-                          >
-                            {{ val(s, m.key) }}%
-                          </span>
-                        } @else {
-                          {{ val(s, m.key) }}
-                        }
-                      </td>
-                    }
-                    <td class="td-global">
-                      @if (m.isPct) {
-                        <span
-                          class="badge-pct"
-                          [class.alto]="val(estadisticaMes.global, m.key) >= 80"
-                          [class.medio]="
-                            val(estadisticaMes.global, m.key) >= 50 &&
-                            val(estadisticaMes.global, m.key) < 80
-                          "
-                          [class.bajo]="val(estadisticaMes.global, m.key) < 50"
-                        >
-                          {{ val(estadisticaMes.global, m.key) }}%
-                        </span>
-                      } @else {
-                        {{ val(estadisticaMes.global, m.key) }}
-                      }
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <ng-container
+            [ngTemplateOutlet]="tablaEstadistica"
+            [ngTemplateOutletContext]="{
+              $implicit: estadisticaMes,
+              metricas: metricasAcumulado
+            }"
+          ></ng-container>
         }
       </div>
       <!-- AÑO ACUMULADO -->
@@ -558,61 +555,13 @@
           estadisticaAnio &&
           estadisticaAnio.servicios.length > 0
         ) {
-          <div class="table-wrap">
-            <table class="stats-table stats-transposed">
-              <thead>
-                <tr>
-                  <th class="th-metrica">Métrica</th>
-                  @for (s of estadisticaAnio.servicios; track s) {
-                    <th>{{ s.servicio_nombre }}</th>
-                  }
-                  <th class="th-global">GLOBAL</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (m of metricasAcumulado; track m) {
-                  <tr>
-                    <td class="td-label">{{ m.label }}</td>
-                    @for (s of estadisticaAnio.servicios; track s) {
-                      <td>
-                        @if (m.isPct) {
-                          <span
-                            class="badge-pct"
-                            [class.alto]="val(s, m.key) >= 80"
-                            [class.medio]="
-                              val(s, m.key) >= 50 && val(s, m.key) < 80
-                            "
-                            [class.bajo]="val(s, m.key) < 50"
-                          >
-                            {{ val(s, m.key) }}%
-                          </span>
-                        } @else {
-                          {{ val(s, m.key) }}
-                        }
-                      </td>
-                    }
-                    <td class="td-global">
-                      @if (m.isPct) {
-                        <span
-                          class="badge-pct"
-                          [class.alto]="val(estadisticaAnio.global, m.key) >= 80"
-                          [class.medio]="
-                            val(estadisticaAnio.global, m.key) >= 50 &&
-                            val(estadisticaAnio.global, m.key) < 80
-                          "
-                          [class.bajo]="val(estadisticaAnio.global, m.key) < 50"
-                        >
-                          {{ val(estadisticaAnio.global, m.key) }}%
-                        </span>
-                      } @else {
-                        {{ val(estadisticaAnio.global, m.key) }}
-                      }
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <ng-container
+            [ngTemplateOutlet]="tablaEstadistica"
+            [ngTemplateOutletContext]="{
+              $implicit: estadisticaAnio,
+              metricas: metricasAcumulado
+            }"
+          ></ng-container>
         }
       </div>
     }

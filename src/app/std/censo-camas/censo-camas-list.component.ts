@@ -2,13 +2,16 @@ import { Component, Input, OnInit, OnDestroy, inject, ChangeDetectionStrategy, C
 import { DecimalPipe } from '@angular/common';
 
 import { FormsModule } from '@angular/forms';
+import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { CensoCamasService } from './censo-camas.service';
 import {
   CensoCamasOut,
   CensoCamasFiltros,
   CensoEstadisticaResponse,
+  CensoEstadisticaGlobal,
   CensoEstadisticaServicio,
+  CensoEstadisticaSexo,
   HospitalizacionEspecialidadItem,
   HospitalizacionDiariaItem,
 } from './censo-camas.interface';
@@ -24,7 +27,7 @@ import { TabPreservationService } from '../../shared/services/tab-preservation.s
   styleUrls: ['./censo-camas-list.component.css'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, DecimalPipe]
+  imports: [FormsModule, RouterLink, DecimalPipe, NgTemplateOutlet]
 })
 /** Consulta censos diarios y sus resúmenes por fecha y servicio. */
 export class CensoCamasListComponent implements OnInit, OnDestroy {
@@ -67,6 +70,7 @@ export class CensoCamasListComponent implements OnInit, OnDestroy {
   cargandoTablaHospitalizacionDiaria = false;
   hospitalizacionDiaria: HospitalizacionDiariaItem[] = [];
   fechaEstadistica: string = this.fechaAyer();
+  desgloseSexo = false;
 
   hospitalizacion: HospitalizacionEspecialidadItem[] = [];
   totalHospitalizados = 0;
@@ -145,6 +149,37 @@ export class CensoCamasListComponent implements OnInit, OnDestroy {
     { key: 'referido', label: 'Referidos' },
     { key: 'fallecidos', label: 'Fallecidos' },
   ];
+
+  /** Solo las métricas aditivas tienen desglose por sexo (las camas son compartidas). */
+  readonly metricasPorSexo: readonly string[] = [
+    'dco',
+    'egresos_totales',
+    'dias_estancia',
+    'emergencia',
+    'traslado',
+    'contraindicados',
+    'huespedes',
+    'referido',
+    'fallecidos',
+  ];
+
+  toggleDesgloseSexo(): void {
+    this.desgloseSexo = !this.desgloseSexo;
+    this.cdr.markForCheck();
+  }
+
+  tieneDesglose(key: string): boolean {
+    return this.metricasPorSexo.includes(key);
+  }
+
+  valSexo(
+    obj: CensoEstadisticaServicio | CensoEstadisticaGlobal | null | undefined,
+    sexo: 'masculino' | 'femenino',
+    key: string,
+  ): number | string {
+    const desglose = obj?.[sexo];
+    return desglose ? (desglose[key as keyof CensoEstadisticaSexo] ?? '') : '';
+  }
 
   val(obj: any, key: string): any {
     if (!obj) return '';

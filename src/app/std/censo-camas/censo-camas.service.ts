@@ -125,7 +125,8 @@ export class CensoCamasService extends BaseApiService {
 
   getEstadisticas(desde: string, hasta: string): Observable<CensoEstadisticaResponse> {
     const params = new HttpParams().set('desde', desde).set('hasta', hasta);
-    const key = this.cacheKey(`${this.baseUrl}/censo-camas/estadisticas`, params);
+    // Clave con versión para invalidar cachés previas sin desglose por sexo.
+    const key = this.cacheKey(`${this.baseUrl}/censo-camas/estadisticas/v2`, params);
     return this.cacheGet(key,
       this.http.get<CensoEstadisticaResponse>(`${this.baseUrl}/censo-camas/estadisticas`, { params }).pipe(
         catchError(error => this.manejarError(error, 'obtener estadísticas de censo'))

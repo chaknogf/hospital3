@@ -129,6 +129,19 @@
 .stats-transposed .td-label {font-size: 0.8rem; text-align: left; font-weight: 600; color: var(--censo-text-muted); white-space: nowrap; background: var(--theme-surface-raised); }
 .stats-transposed .td-global { background: var(--theme-primary-dim); font-weight: 700; color: var(--theme-text); }
 
+/* ── DESGLOSE POR SEXO ── */
+.btn-sexo { padding: 6px 14px; border: 1px solid var(--theme-border); border-radius: 6px; background: var(--theme-surface-raised); color: var(--theme-text); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background 0.15s, border-color 0.15s; }
+.btn-sexo:hover { background: var(--theme-primary-dim); border-color: var(--theme-primary); }
+.btn-sexo-active { background: var(--theme-primary-dim); border-color: var(--theme-primary); color: var(--censo-primary-text); }
+.sexo-legend { margin: -8px 0 14px; font-size: 0.75rem; color: var(--censo-text-muted); font-style: italic; }
+.stats-transposed .sexo-row td { padding: 3px 4px; font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+.stats-transposed .sexo-row .td-label { font-size: 0.74rem; font-weight: 500; padding-left: 12px; white-space: nowrap; }
+.stats-transposed .sexo-masc td { background: color-mix(in srgb, var(--theme-primary-dim) 55%, var(--theme-surface)); }
+.stats-transposed .sexo-masc .td-label { color: var(--censo-primary-text); }
+.stats-transposed .sexo-fem td { background: color-mix(in srgb, var(--theme-accent-dim) 55%, var(--theme-surface)); }
+.stats-transposed .sexo-fem .td-label { color: var(--censo-accent-text); }
+.stats-transposed .sexo-row .td-global { font-weight: 650; }
+
 /* ── HOSPITALIZACIÓN ── */
 .hosp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
 .kpi-card { background: var(--theme-surface); border: 1px solid var(--theme-border); border-radius: 10px; padding: 14px 16px; text-align: center; }
