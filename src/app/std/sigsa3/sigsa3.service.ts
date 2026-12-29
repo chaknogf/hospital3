@@ -315,10 +315,20 @@ export class Sigsa3Service extends BaseApiService {
     hasta: string,
     top = 10,
     tipo_consulta?: number,
-    especialidad?: string
+    especialidad?: string,
+    nombre_dx?: string,
+    codigo_cie_10?: string
   ): Observable<Sigsa3DxFrecuentesResponse> {
     this.isLoading.set(true);
-    const params = this.limpiarParametros({ desde, hasta, top, tipo_consulta, especialidad });
+    const params = this.limpiarParametros({
+      desde,
+      hasta,
+      top,
+      tipo_consulta,
+      especialidad,
+      nombre_dx: nombre_dx?.trim() || undefined,
+      codigo_cie_10: codigo_cie_10?.trim() || undefined,
+    });
     return this.http.get<Sigsa3DxFrecuentesResponse>(
       `${this.baseUrl}/estadisticas/sigsa3/dx-frecuentes`, { params }
     ).pipe(

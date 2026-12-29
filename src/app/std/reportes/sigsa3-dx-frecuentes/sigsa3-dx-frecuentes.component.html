@@ -34,7 +34,14 @@
         }
       </select>
     </label>
+    <label>Nombre diagnóstico:
+      <input type="text" [(ngModel)]="nombreDxFilter" (keyup.enter)="cargar()" placeholder="Ej: hipertensión" />
+    </label>
+    <label>Código CIE-10:
+      <input type="text" [(ngModel)]="codigoCie10Filter" (keyup.enter)="cargar()" placeholder="Ej: I10" />
+    </label>
     <button class="btn-primary" type="button" (click)="cargar()">Actualizar</button>
+    <button class="btn-back" type="button" (click)="limpiarFiltrosDx()">Limpiar dx</button>
     <div class="presets">
       <button class="btn-back" type="button" (click)="mesAnterior()">Mes anterior</button>
       <button class="btn-back" type="button" (click)="mesActual()">Mes actual</button>

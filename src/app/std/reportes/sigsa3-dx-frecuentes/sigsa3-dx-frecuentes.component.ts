@@ -50,6 +50,8 @@ export class Sigsa3DxFrecuentesComponent implements OnInit {
 
   tipoConsultaFilter: number | '' = '';
   especialidadFilter = '';
+  nombreDxFilter = '';
+  codigoCie10Filter = '';
   especialidades: string[] = [];
 
   grupos: EspecialidadGrupo[] = [];
@@ -111,6 +113,13 @@ export class Sigsa3DxFrecuentesComponent implements OnInit {
     this.cargar();
   }
 
+  /** Limpia solo los filtros de diagnóstico y recarga el reporte. */
+  limpiarFiltrosDx(): void {
+    this.nombreDxFilter = '';
+    this.codigoCie10Filter = '';
+    this.cargar();
+  }
+
   cargar(): void {
     if (!this.desde || !this.hasta) {
       this.cargando = false;
@@ -129,8 +138,10 @@ export class Sigsa3DxFrecuentesComponent implements OnInit {
     const peticion = ++this.peticionActual;
     const tc = this.tipoConsultaFilter !== '' ? Number(this.tipoConsultaFilter) : undefined;
     const esp = this.especialidadFilter || undefined;
+    const nombre = this.nombreDxFilter.trim() || undefined;
+    const codigo = this.codigoCie10Filter.trim() || undefined;
 
-    this.api.sigsa3DxFrecuentes(this.desde, this.hasta, this.top, tc, esp).subscribe({
+    this.api.sigsa3DxFrecuentes(this.desde, this.hasta, this.top, tc, esp, nombre, codigo).subscribe({
       next: (res) => {
         if (peticion !== this.peticionActual) return; // respuesta antigua: descartar
         this.data = res;
