@@ -4,6 +4,19 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '@services/api.service';
 
+interface ReingresoConteo {
+  menores_a_8_dias: number;
+  por_complicaciones: number;
+  total: number;
+}
+
+interface ReingresoEspecialidad extends ReingresoConteo {
+  especialidad: string;
+  por_sexo?: Record<string, ReingresoConteo>;
+}
+
+type ClaveConteo = keyof ReingresoConteo;
+
 @Component({
   selector: 'app-reingresos',
   imports: [CommonModule, FormsModule, RouterLink],
@@ -17,7 +30,7 @@ export class ReingresosComponent implements OnInit {
   data: any = null;
   datos: any[] = [];
   resumen: any = {};
-  porEspecialidad: any[] = [];
+  porEspecialidad: ReingresoEspecialidad[] = [];
   cargando = false;
   error: string | null = null;
   desde = '';
@@ -31,8 +44,26 @@ export class ReingresosComponent implements OnInit {
     this.cargar();
   }
 
-  sum(key: string): number {
-    return this.porEspecialidad.reduce((acc: number, e: any) => acc + (e[key] || 0), 0);
+  /** Columnas de sexo del pivote; "—" solo aparece si hay reingresos sin sexo. */
+  get sexos(): string[] {
+    const conSinSexo = this.porEspecialidad.some(e => (e.por_sexo?.['-']?.total || 0) > 0);
+    return conSinSexo ? ['M', 'F', '-'] : ['M', 'F'];
+  }
+
+  conteoSexo(e: ReingresoEspecialidad, sexo: string): ReingresoConteo {
+    return e.por_sexo?.[sexo] || { menores_a_8_dias: 0, por_complicaciones: 0, total: 0 };
+  }
+
+  sumSexo(sexo: string, key: ClaveConteo): number {
+    return this.porEspecialidad.reduce((acc, e) => acc + (this.conteoSexo(e, sexo)[key] || 0), 0);
+  }
+
+  sexoLabel(sexo: string): string {
+    return sexo === 'M' ? '♂ M' : sexo === 'F' ? '♀ F' : '—';
+  }
+
+  sum(key: ClaveConteo): number {
+    return this.porEspecialidad.reduce((acc: number, e) => acc + (e[key] || 0), 0);
   }
 
   cargar(): void {

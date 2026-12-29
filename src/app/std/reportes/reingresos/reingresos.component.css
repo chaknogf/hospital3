@@ -43,6 +43,12 @@
 }
 .table-compact th { padding: 6px 10px; font-size: var(--theme-font-size-xs); }
 .table-compact td { padding: 6px 10px; font-size: var(--theme-font-size-sm); }
+.table-compact .sub-header,
+.table-compact .num { padding: 6px 8px; }
+.table-compact th.esp-label,
+.table-compact td.esp-label { text-align: left; }
+.sexo-m { color: var(--theme-primary); }
+.sexo-f { color: var(--theme-accent); }
 
 .tr-total td {
   font-weight: var(--theme-font-weight-bold);

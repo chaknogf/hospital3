@@ -36,15 +36,45 @@
         <div class="table-wrap">
           <table class="reporte-table table-compact">
             <thead>
-              <tr><th colspan="4" class="th-section">Por Especialidad</th></tr>
-              <tr><th>Especialidad</th><th>&lt;8 días</th><th>Complicaciones</th><th>Total</th></tr>
+              <tr>
+                <th [attr.colspan]="1 + sexos.length * 4" class="th-section">Por Especialidad</th>
+              </tr>
+              <tr>
+                <th rowspan="2" class="esp-label">Especialidad</th>
+                <th [attr.colspan]="sexos.length + 1">&lt;8 días</th>
+                <th [attr.colspan]="sexos.length + 1">Complicaciones</th>
+                <th [attr.colspan]="sexos.length + 1">Total</th>
+              </tr>
+              <tr>
+                @for (s of sexos; track s) {
+                  <th class="sub-header" [class.sexo-m]="s === 'M'" [class.sexo-f]="s === 'F'">{{ sexoLabel(s) }}</th>
+                }
+                <th class="sub-header">Sub</th>
+                @for (s of sexos; track s) {
+                  <th class="sub-header" [class.sexo-m]="s === 'M'" [class.sexo-f]="s === 'F'">{{ sexoLabel(s) }}</th>
+                }
+                <th class="sub-header">Sub</th>
+                @for (s of sexos; track s) {
+                  <th class="sub-header" [class.sexo-m]="s === 'M'" [class.sexo-f]="s === 'F'">{{ sexoLabel(s) }}</th>
+                }
+                <th class="sub-header">Total</th>
+              </tr>
             </thead>
             <tbody>
               @for (e of porEspecialidad; track e) {
                 <tr>
-                  <td>{{ e.especialidad }}</td>
-                  <td>{{ e.menores_a_8_dias }}</td>
-                  <td>{{ e.por_complicaciones }}</td>
+                  <td class="esp-label">{{ e.especialidad }}</td>
+                  @for (s of sexos; track s) {
+                    <td class="num" [class.sexo-m]="s === 'M'" [class.sexo-f]="s === 'F'">{{ conteoSexo(e, s).menores_a_8_dias }}</td>
+                  }
+                  <td class="num total-sub">{{ e.menores_a_8_dias }}</td>
+                  @for (s of sexos; track s) {
+                    <td class="num" [class.sexo-m]="s === 'M'" [class.sexo-f]="s === 'F'">{{ conteoSexo(e, s).por_complicaciones }}</td>
+                  }
+                  <td class="num total-sub">{{ e.por_complicaciones }}</td>
+                  @for (s of sexos; track s) {
+                    <td class="num" [class.sexo-m]="s === 'M'" [class.sexo-f]="s === 'F'">{{ conteoSexo(e, s).total }}</td>
+                  }
                   <td class="text-right">{{ e.total }}</td>
                 </tr>
               }
@@ -52,8 +82,17 @@
             <tfoot>
               <tr class="tr-total">
                 <td>Total</td>
-                <td>{{ sum('menores_a_8_dias') }}</td>
-                <td>{{ sum('por_complicaciones') }}</td>
+                @for (s of sexos; track s) {
+                  <td class="num" [class.sexo-m]="s === 'M'" [class.sexo-f]="s === 'F'">{{ sumSexo(s, 'menores_a_8_dias') }}</td>
+                }
+                <td class="num total-sub">{{ sum('menores_a_8_dias') }}</td>
+                @for (s of sexos; track s) {
+                  <td class="num" [class.sexo-m]="s === 'M'" [class.sexo-f]="s === 'F'">{{ sumSexo(s, 'por_complicaciones') }}</td>
+                }
+                <td class="num total-sub">{{ sum('por_complicaciones') }}</td>
+                @for (s of sexos; track s) {
+                  <td class="num" [class.sexo-m]="s === 'M'" [class.sexo-f]="s === 'F'">{{ sumSexo(s, 'total') }}</td>
+                }
                 <td class="text-right">{{ sum('total') }}</td>
               </tr>
             </tfoot>
