@@ -295,6 +295,22 @@ export interface ProcedimientoResumenFila {
   intervalo_dias_promedio?: number | null;
 }
 
+/** Conteo de intervenciones por sexo y rango etario (adulto >=13, pedias <=12). */
+export interface ConteoSexoEdad {
+  adulto: number;
+  pedias: number;
+  sin_edad?: number;
+  total: number;
+}
+
+/** Fila del desglose por servicio, sexo y rango etario. */
+export interface ServicioSexoEdadFila {
+  servicio: string;
+  nombre: string;
+  total: number;
+  por_sexo_edad: Record<string, ConteoSexoEdad>;
+}
+
 /** Detalle de un quirófano: sus KPIs y sus intervenciones. */
 export interface QuirofanoReporteDetalle {
   kpi: KpiQuirofano;
@@ -316,6 +332,7 @@ export interface ResumenReporteResponse {
   kpi_global: KpiQuirofano;
   por_quirofano: QuirofanoReporteDetalle[];
   procedimientos: ProcedimientoResumenFila[];
+  por_servicio?: ServicioSexoEdadFila[];
   advertencias: string[];
 }
 

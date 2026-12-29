@@ -225,6 +225,91 @@
       </div>
     </section>
 
+    <!-- INTERVENCIONES POR SERVICIO, SEXO Y EDAD -->
+    <section class="bloque">
+      <div class="bloque-cabecera">
+        <h2>Intervenciones por servicio, sexo y edad</h2>
+        <span class="badge">{{ sumTotalServicio() }}</span>
+      </div>
+      <p class="nota">
+        Adulto: edad ≥ 13 años · Pediátrico: edad ≤ 12 años (calculada a la fecha de la intervención).
+      </p>
+      <div class="tabla-scroll">
+        <table class="tabla tabla-pivote">
+          <thead>
+            <tr>
+              <th rowspan="2" class="col-servicio">Servicio</th>
+              @for (sexo of sexosServicio(); track sexo) {
+                <th
+                  [attr.colspan]="edadesServicio().length"
+                  [class.sexo-m]="sexo === 'M'"
+                  [class.sexo-f]="sexo === 'F'"
+                >
+                  {{ sexoLabel(sexo) }}
+                </th>
+              }
+              <th rowspan="2" class="col-total">Total</th>
+            </tr>
+            <tr>
+              @for (sexo of sexosServicio(); track sexo) {
+                @for (clave of edadesServicio(); track clave) {
+                  <th class="sub-header">{{ edadLabel(clave) }}</th>
+                }
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of rep.por_servicio ?? []; track s.servicio) {
+              <tr>
+                <td class="col-servicio">
+                  <strong>{{ s.nombre }}</strong>
+                  <span class="codigo-servicio">{{ s.servicio }}</span>
+                </td>
+                @for (sexo of sexosServicio(); track sexo) {
+                  @for (clave of edadesServicio(); track clave) {
+                    <td
+                      class="num"
+                      [class.sexo-m]="sexo === 'M'"
+                      [class.sexo-f]="sexo === 'F'"
+                    >
+                      {{ valorEdad(conteoServicio(s, sexo), clave) }}
+                    </td>
+                  }
+                }
+                <td class="num col-total">{{ s.total }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td
+                  [attr.colspan]="2 + sexosServicio().length * edadesServicio().length"
+                  class="vacio"
+                >
+                  Sin intervenciones en el período.
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="tr-total">
+              <td class="col-servicio">Total</td>
+              @for (sexo of sexosServicio(); track sexo) {
+                @for (clave of edadesServicio(); track clave) {
+                  <td
+                    class="num"
+                    [class.sexo-m]="sexo === 'M'"
+                    [class.sexo-f]="sexo === 'F'"
+                  >
+                    {{ sumServicio(sexo, clave) }}
+                  </td>
+                }
+              }
+              <td class="num col-total">{{ sumTotalServicio() }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
     <!-- RESUMEN POR QUIRÓFANO -->
     <section class="bloque">
       <div class="bloque-cabecera">

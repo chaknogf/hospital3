@@ -18,6 +18,8 @@ import {
   QuirofanoConfigPeriodoUpdate,
   ResumenReporteResponse,
   ReporteQuirofanoParams,
+  ConteoSexoEdad,
+  ServicioSexoEdadFila,
 } from '../../../interface/quirofano.interface';
 import { EspecialidadesService } from '../../../service/especialidades.service';
 import { IconService } from '../../../service/icon.service';
@@ -44,6 +46,9 @@ interface SegmentoEstado {
   fraccion: number;
   clase: 'fin' | 'can' | 'rep';
 }
+
+/** Rango etario del pivote por servicio/sexo. */
+type ClaveEdad = 'adulto' | 'pedias' | 'sin_edad';
 
 const MAX_DIAS_PERIODO = 366;
 
@@ -129,6 +134,22 @@ export class QuirofanoResumenComponent implements OnInit {
     if (!r || r.por_quirofano.length === 0) return null;
     const idx = Math.min(this.detalleIndex(), r.por_quirofano.length - 1);
     return r.por_quirofano[idx];
+  });
+
+  /** Columnas de sexo del pivote por servicio; "—" solo si hay sin sexo. */
+  readonly sexosServicio = computed<string[]>(() => {
+    const filas = this.reporte()?.por_servicio ?? [];
+    const conSinSexo = filas.some(s => (s.por_sexo_edad?.['-']?.total ?? 0) > 0);
+    return conSinSexo ? ['M', 'F', '-'] : ['M', 'F'];
+  });
+
+  /** Columnas de edad del pivote; "Sin edad" solo si falta fecha de nacimiento. */
+  readonly edadesServicio = computed<ClaveEdad[]>(() => {
+    const filas = this.reporte()?.por_servicio ?? [];
+    const conSinEdad = filas.some(s =>
+      Object.values(s.por_sexo_edad ?? {}).some(c => (c.sin_edad ?? 0) > 0)
+    );
+    return conSinEdad ? ['adulto', 'pedias', 'sin_edad'] : ['adulto', 'pedias'];
   });
 
   ngOnInit(): void {
@@ -254,6 +275,38 @@ export class QuirofanoResumenComponent implements OnInit {
     if (e.startsWith('cancel')) return 'chip-can';
     if (e.startsWith('reprog')) return 'chip-rep';
     return 'chip-neutral';
+  }
+
+  /** Helpers del pivote por servicio, sexo y rango etario. */
+  sexoLabel(sexo: string): string {
+    return sexo === 'M' ? '♂ M' : sexo === 'F' ? '♀ F' : '—';
+  }
+
+  edadLabel(clave: ClaveEdad): string {
+    return clave === 'adulto'
+      ? 'Adulto (≥13)'
+      : clave === 'pedias'
+        ? 'Pediátrico (≤12)'
+        : 'Sin edad';
+  }
+
+  conteoServicio(s: ServicioSexoEdadFila, sexo: string): ConteoSexoEdad {
+    return s.por_sexo_edad?.[sexo] ?? { adulto: 0, pedias: 0, total: 0 };
+  }
+
+  valorEdad(c: ConteoSexoEdad, clave: ClaveEdad): number {
+    return clave === 'sin_edad' ? (c.sin_edad ?? 0) : (c[clave] ?? 0);
+  }
+
+  sumServicio(sexo: string, clave: ClaveEdad): number {
+    return (this.reporte()?.por_servicio ?? []).reduce(
+      (acc, s) => acc + this.valorEdad(this.conteoServicio(s, sexo), clave),
+      0
+    );
+  }
+
+  sumTotalServicio(): number {
+    return (this.reporte()?.por_servicio ?? []).reduce((acc, s) => acc + (s.total ?? 0), 0);
   }
 
   private construirParams(): ReporteQuirofanoParams {
